@@ -51,6 +51,10 @@ export function fetchCryptoHistory(id, range) {
   return getJson(`/api/crypto/history?id=${encodeURIComponent(id)}&range=${encodeURIComponent(range)}`);
 }
 
+export function fetchCryptoCandles(id, range) {
+  return getJson(`/api/crypto/candles?id=${encodeURIComponent(id)}&range=${encodeURIComponent(range)}`);
+}
+
 export function askMarketAssistant(assetType, assetId, messages) {
   return fetch('/api/chat', {
     method: 'POST',

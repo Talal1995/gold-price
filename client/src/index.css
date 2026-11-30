@@ -1,29 +1,40 @@
+/* Global foundation — complete replacement for index.css */
 :root {
-  color-scheme: dark;
-  --bg: #0f1115;
-  --bg-card: #171a21;
-  --border: #2e323d;
-  --text: #e4e6eb;
-  --text-muted: #8a8f98;
-  --accent: #d4af37;
+  color-scheme: light;
+  --canvas: #f3f5f4;
+  --canvas-soft: #edf1ef;
+  --surface: #ffffff;
+  --surface-raised: #fafbfa;
+  --ink: #18252d;
+  --text: #24343e;
+  --text-muted: #71808a;
+  --text-faint: #8d9aa2;
+  --border: #dce3e0;
+  --border-soft: #e9eeeb;
+  --border-strong: #cbd5d0;
+  --accent: #b7954d;
+  --accent-strong: #917338;
+  --gold-accent: #b48b36;
+  --silver-accent: #778b9a;
+  --positive: #197451;
+  --negative: #bd4a4a;
 
-  font: 16px/1.5 system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-family: Inter, "Aptos", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 400;
   color: var(--text);
-  background: var(--bg);
+  background: var(--canvas);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-}
-
-#root {
-  min-height: 100svh;
-}
+*, *::before, *::after { box-sizing: border-box; }
+html { min-width: 320px; min-height: 100%; background: var(--canvas); }
+body { min-width: 320px; min-height: 100vh; margin: 0; background: var(--canvas); }
+#root { min-height: 100svh; }
+button, input, select, textarea { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+a { color: inherit; }

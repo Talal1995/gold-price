@@ -5,7 +5,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { existsSync } from 'fs';
 import { ALL_INSTRUMENTS, findInstrument } from './instruments.js';
-import { getCryptoWatchlist, getCryptoLive, getCryptoHistory } from './crypto.js';
+import { getCryptoWatchlist, getCryptoLive, getCryptoHistory, getCryptoCandles } from './crypto.js';
 import { withCache } from './cache.js';
 import { createChatRouter } from './chat.js';
 
@@ -237,15 +237,29 @@ app.get('/api/price/history', async (req, res) => {
     }
 
     const timestamps = result.timestamp || [];
-    const closes = result.indicators?.quote?.[0]?.close || [];
+    const quote = result.indicators?.quote?.[0] || {};
+    const closes = quote.close || [];
 
     let points = timestamps
       .map((t, i) => ({ time: t * 1000, price: closes[i] }))
       .filter((p) => typeof p.price === 'number');
+    let candles = timestamps
+      .map((t, i) => ({
+        time: t * 1000,
+        open: quote.open?.[i],
+        high: quote.high?.[i],
+        low: quote.low?.[i],
+        close: closes[i],
+        price: closes[i],
+      }))
+      .filter((candle) =>
+        [candle.open, candle.high, candle.low, candle.close].every(Number.isFinite)
+      );
 
     if (config.trimToMs) {
       const cutoff = Date.now() - config.trimToMs;
       points = points.filter((p) => p.time >= cutoff);
+      candles = candles.filter((candle) => candle.time >= cutoff);
     }
 
     res.json({
@@ -253,6 +267,7 @@ app.get('/api/price/history', async (req, res) => {
       range: rangeKey,
       currency: result.meta?.currency || 'USD',
       points,
+      candles,
     });
   } catch (err) {
     console.error(`Failed to fetch price history for ${instrument.id}:`, err.message);
@@ -297,6 +312,18 @@ app.get('/api/crypto/history', async (req, res) => {
     res.json(await getCryptoHistory(id, range));
   } catch (err) {
     console.error(`Failed to fetch crypto history for ${id}:`, err.message);
+    res.status(err.status || 502).json({ error: err.message });
+  }
+});
+
+app.get('/api/crypto/candles', async (req, res) => {
+  const { id, range } = req.query;
+  if (!id) return res.status(400).json({ error: 'Provide ?id=<coingecko-id>' });
+
+  try {
+    res.json(await getCryptoCandles(id, range));
+  } catch (err) {
+    console.error(`Failed to fetch crypto candles for ${id}:`, err.message);
     res.status(err.status || 502).json({ error: err.message });
   }
 });

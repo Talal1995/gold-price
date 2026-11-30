@@ -1,430 +1,360 @@
+/* Metals & markets dashboard — complete replacement for app.css */
+
 .app {
-  max-width: 1200px;
+  width: min(100% - 48px, 1480px);
   margin: 0 auto;
-  padding: 20px 15px 40px;
-}
-
-@media (min-width: 480px) {
-  .app {
-    padding: 25px 18px 45px;
-  }
-}
-
-@media (min-width: 768px) {
-  .app {
-    padding: 32px 20px 48px;
-  }
+  padding: 30px 0 54px;
 }
 
 .app__loading {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
-  font-size: 18px;
-  color: #666;
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  color: var(--text-muted);
+  font-size: .95rem;
 }
 
 .app__header {
-  margin-bottom: 20px;
+  position: relative;
+  margin: 0 0 32px;
+  padding: 0 0 24px;
+  border-bottom: 1px solid var(--border);
 }
-
-@media (min-width: 480px) {
-  .app__header {
-    margin-bottom: 22px;
-  }
-}
-
-@media (min-width: 768px) {
-  .app__header {
-    margin-bottom: 24px;
-  }
-}
-
 .header-content {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 15px;
+  gap: 24px;
   flex-wrap: wrap;
 }
-
-@media (min-width: 768px) {
-  .header-content {
-    gap: 20px;
-  }
-}
-
 .app__header h1 {
-  margin: 0 0 4px;
-  font-size: 1.5rem;
-  letter-spacing: -0.02em;
+  margin: 0 0 5px;
+  color: var(--text);
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  font-weight: 650;
+  letter-spacing: -.055em;
+  line-height: 1.1;
 }
-
-@media (min-width: 480px) {
-  .app__header h1 {
-    font-size: 1.75rem;
-  }
-}
-
-@media (min-width: 768px) {
-  .app__header h1 {
-    font-size: 2rem;
-  }
-}
-
 .app__subtitle {
-  color: var(--text-muted);
   margin: 0;
+  color: var(--text-muted);
+  font-size: .94rem;
 }
-
-.header-user {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-}
-
-.user-email {
-  font-size: 0.95rem;
-  color: #666;
-  font-weight: 500;
-}
-
+.header-user { display: flex; align-items: center; gap: 13px; }
+.user-email { color: var(--text-muted); font-size: .84rem; font-weight: 500; }
 .logout-btn {
-  padding: 8px 16px;
-  background: #f0f0f0;
-  color: #333;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 600;
+  padding: 8px 13px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
   cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
+  font-size: .82rem;
+  font-weight: 600;
+  transition: background .16s ease, border-color .16s ease;
 }
-
-.logout-btn:hover {
-  background: #e0e0e0;
-  border-color: #999;
-}
+.logout-btn:hover { background: var(--surface-raised); border-color: #aab6c1; }
 
 .app__footer {
-  text-align: center;
+  margin-top: 30px;
+  padding-top: 16px;
   color: var(--text-muted);
-  font-size: 0.85rem;
-  margin-top: 24px;
+  border-top: 1px solid var(--border);
+  font-size: .78rem;
 }
+.app__footer a { color: var(--accent-strong); text-underline-offset: 3px; }
 
-.app__footer a {
-  color: var(--accent);
-}
-
-/* Price ticker */
+/* Market quote panels */
 .price-ticker {
-  background: var(--bg-card);
+  position: relative;
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 20px 22px;
+  overflow: hidden;
+  text-align: left;
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 20px 24px;
-  text-align: center;
-  margin-bottom: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(25, 37, 48, .035);
 }
-
+.price-ticker::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--accent);
+  content: "";
+}
 .price-ticker__label {
+  margin-bottom: 9px;
   color: var(--text-muted);
-  font-size: 0.9rem;
-  margin-bottom: 6px;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .105em;
+  text-transform: uppercase;
 }
-
 .price-ticker__value {
-  font-size: 2.5rem;
-  font-weight: 600;
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 10px;
+  color: var(--text);
+  font-size: clamp(1.85rem, 3vw, 2.5rem);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.055em;
+  line-height: 1.08;
 }
+.price-ticker__value--up, .price-ticker__change--up,
+.watchlist__change--up { color: var(--positive); }
+.price-ticker__value--down, .price-ticker__change--down,
+.watchlist__change--down { color: var(--negative); }
+.price-ticker__change { margin-top: 8px; font-size: .84rem; font-weight: 650; }
+.price-ticker__updated { margin-top: 12px; color: var(--text-faint); font-size: .75rem; }
+.price-ticker--loading, .price-ticker--error { color: var(--text-muted); }
+.price-ticker--error { color: var(--negative); }
 
-.price-ticker__value--up {
-  color: #2e7d32;
-}
-
-.price-ticker__value--down {
-  color: #c62828;
-}
-
-.price-ticker__change {
-  font-size: 0.95rem;
-  font-weight: 600;
-  margin-top: 4px;
-}
-
-.price-ticker__change--up {
-  color: #2e7d32;
-}
-
-.price-ticker__change--down {
-  color: #c62828;
-}
-
-.price-ticker__updated {
-  color: var(--text-muted);
-  font-size: 0.8rem;
-  margin-top: 6px;
-}
-
-.price-ticker--loading,
-.price-ticker--error {
-  color: var(--text-muted);
-}
-
-.price-ticker--error {
-  color: #c62828;
-}
-
-/* Chart card */
+/* Charts */
 .chart-card {
-  background: var(--bg-card);
+  min-width: 0;
+  padding: 19px 20px 16px;
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(25, 37, 48, .035);
 }
-
+.chart-card__title {
+  margin: 0 0 15px;
+  color: var(--text);
+  font-size: .96rem;
+  font-weight: 650;
+  letter-spacing: -.015em;
+  text-align: left;
+}
 .range-selector {
   display: flex;
-  justify-content: center;
+  align-items: center;
+  justify-content: flex-start;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-
-.range-button {
-  background: transparent;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 14px;
+  padding: 3px;
+  background: var(--canvas-soft);
   border: 1px solid var(--border);
-  color: var(--text);
-  border-radius: 999px;
-  padding: 6px 16px;
-  font-size: 0.9rem;
+  border-radius: 7px;
+}
+.range-button {
+  padding: 6px 10px;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
-}
-
-.range-button:hover:not(:disabled) {
-  border-color: var(--accent);
-}
-
-.range-button.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #111;
+  font-size: .76rem;
   font-weight: 600;
+  line-height: 1.25;
+  transition: color .15s ease, background .15s ease, border-color .15s ease;
 }
-
-.range-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.range-button:hover:not(:disabled) { color: var(--text); background: var(--surface); }
+.range-button.active {
+  color: #fff;
+  background: var(--ink);
+  border-color: var(--ink);
+  box-shadow: 0 1px 2px rgba(18, 32, 46, .12);
 }
-
+.range-button:disabled { opacity: .48; cursor: not-allowed; }
 .chart-status {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 380px;
+  min-height: 300px;
+  height: 360px;
   color: var(--text-muted);
+  font-size: .88rem;
 }
-
-.chart-status--error {
-  color: #c62828;
-}
-
+.chart-status--error { color: var(--negative); }
 .chart-tooltip {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 8px 12px;
+  padding: 9px 11px;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  box-shadow: 0 5px 18px rgba(25, 37, 48, .12);
 }
+.chart-tooltip__time { margin-bottom: 3px; color: var(--text-muted); font-size: .72rem; }
+.chart-tooltip__price { font-size: .88rem; font-variant-numeric: tabular-nums; font-weight: 650; }
 
-.chart-tooltip__time {
-  color: var(--text-muted);
-  font-size: 0.8rem;
-  margin-bottom: 2px;
-}
-
-.chart-tooltip__price {
-  font-weight: 600;
-}
-
-/* Tabs */
+/* App navigation */
 .tabs {
   display: flex;
-  justify-content: center;
-  gap: 6px;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 5px;
+  margin: 0 0 24px;
+  padding: 0 0 10px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+  scrollbar-width: thin;
 }
-
-@media (min-width: 480px) {
-  .tabs {
-    gap: 7px;
-    margin-bottom: 22px;
-  }
-}
-
-@media (min-width: 768px) {
-  .tabs {
-    gap: 8px;
-    margin-bottom: 24px;
-  }
-}
-
 .tab-button {
-  background: transparent;
-  border: 1px solid var(--border);
+  position: relative;
+  flex: 0 0 auto;
+  padding: 9px 14px;
   color: var(--text-muted);
-  border-radius: 10px;
-  padding: 8px 18px;
-  font-size: 0.9rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  font-size: .86rem;
+  font-weight: 570;
   white-space: nowrap;
+  transition: color .15s ease, background .15s ease;
 }
-
-@media (min-width: 480px) {
-  .tab-button {
-    padding: 9px 20px;
-    font-size: 0.95rem;
-  }
-}
-
-@media (min-width: 768px) {
-  .tab-button {
-    padding: 10px 24px;
-    font-size: 1rem;
-  }
-}
-
-.tab-button:hover {
-  border-color: var(--accent);
-  color: var(--text);
-}
-
+.tab-button:hover { color: var(--text); background: var(--canvas-soft); }
 .tab-button.active {
-  background: var(--bg-card);
-  border-color: var(--accent);
-  color: var(--text);
-  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: 0 1px 2px rgba(25, 37, 48, .04);
+  font-weight: 650;
 }
 
-/* Metals page: gold + silver side by side */
+/* Gold / silver comparison */
 .metals-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
 }
+.metals-grid > * { min-width: 0; }
+.metals-grid > :nth-child(1) .price-ticker::before { background: var(--gold-accent); }
+.metals-grid > :nth-child(2) .price-ticker::before { background: var(--silver-accent); }
 
-.chart-card__title {
-  text-align: center;
-  margin: 0 0 12px;
-  font-size: 1.1rem;
-  color: var(--text-muted);
-  font-weight: 600;
-}
-
-/* Stocks/crypto page: watchlist + selected chart */
+/* Watchlist and selected-instrument layout */
 .stocks-layout {
   display: grid;
-  grid-template-columns: minmax(300px, 400px) 1fr;
-  gap: 20px;
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
   align-items: start;
+  gap: 18px;
 }
-
-@media (max-width: 860px) {
-  .stocks-layout {
-    grid-template-columns: 1fr;
-  }
-}
-
 .stocks-layout__watchlist {
-  background: var(--bg-card);
+  min-width: 0;
+  padding: 17px 15px;
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 20px 16px;
-  min-width: 0; /* allow the grid item to shrink below its content's natural width */
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(25, 37, 48, .035);
 }
-
-/* Scrolls horizontally instead of letting the table bleed outside the card
-   on narrow viewports, rather than clipping or overflowing content. */
-.watchlist-scroll {
-  width: 100%;
-  overflow-x: auto;
-}
-
-.watchlist {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.85rem;
-}
-
+.watchlist-scroll { width: 100%; overflow-x: auto; }
+.watchlist { width: 100%; border-collapse: collapse; font-size: .82rem; }
 .watchlist th {
+  padding: 9px 7px;
+  color: var(--text-faint);
+  border-bottom: 1px solid var(--border-strong);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .075em;
   text-align: left;
-  color: var(--text-muted);
-  font-weight: 500;
-  font-size: 0.78rem;
-  padding: 6px 6px;
-  border-bottom: 1px solid var(--border);
+  text-transform: uppercase;
   white-space: nowrap;
 }
-
 .watchlist td {
-  padding: 8px 6px;
-  border-bottom: 1px solid var(--border);
+  padding: 10px 7px;
+  border-bottom: 1px solid var(--border-soft);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+.watchlist__row { cursor: pointer; transition: background .12s ease; }
+.watchlist__row:hover { background: #f5f7f8; }
+.watchlist__row.selected { background: #f2f5f2; }
+.watchlist__row.selected td:first-child { box-shadow: inset 2px 0 var(--accent-strong); }
+.watchlist__rank { color: var(--text-faint); }
+.watchlist__name { max-width: 140px; overflow: hidden; color: var(--text); font-weight: 600; text-overflow: ellipsis; }
+.watchlist__symbol { color: var(--text-muted); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .73rem; }
+.watchlist__note { margin: 13px 0 0; color: var(--text-faint); font-size: .73rem; white-space: normal; }
+.watchlist--error { padding: 14px; color: var(--negative); }
 
-.watchlist__row {
-  cursor: pointer;
-  transition: background 0.1s ease;
+/* Shared accessibility and responsive behavior */
+:where(button, a, [tabindex]):focus-visible {
+  outline: 3px solid rgba(43, 106, 82, .35);
+  outline-offset: 2px;
 }
 
-.watchlist__row:hover {
-  background: rgba(212, 175, 55, 0.08);
+@media (max-width: 980px) {
+  .metals-grid { grid-template-columns: 1fr; gap: 16px; }
+  .stocks-layout { grid-template-columns: minmax(245px, 320px) minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .app { width: min(100% - 36px, 620px); padding-top: 23px; }
+  .app__header { margin-bottom: 24px; padding-bottom: 19px; }
+  .header-content { align-items: flex-start; }
+  .header-user { width: 100%; justify-content: space-between; }
+  .stocks-layout { grid-template-columns: 1fr; }
+  .chart-status { height: 320px; min-height: 260px; }
+}
+@media (max-width: 480px) {
+  .app { width: calc(100% - 28px); padding: 18px 0 36px; }
+  .app__header h1 { font-size: 1.72rem; }
+  .metals-grid { gap: 13px; }
+  .price-ticker { padding: 17px 17px 17px 19px; }
+  .chart-card { padding: 15px 13px 12px; }
+  .range-selector { width: 100%; justify-content: space-between; }
+  .range-button { flex: 1 1 auto; min-width: 0; padding-inline: 5px; }
+  .tabs { margin-bottom: 18px; }
+  .tab-button { padding: 8px 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
 
-.watchlist__row.selected {
-  background: rgba(212, 175, 55, 0.16);
+.chart-type-control {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
 }
 
-.watchlist__rank {
+.chart-type-toggle {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  background: var(--canvas-soft);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
+.chart-type-button {
+  padding: 5px 10px;
   color: var(--text-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: .73rem;
+  font-weight: 600;
+  transition: color .15s ease, background .15s ease;
+}
+
+.chart-type-button:hover { color: var(--text); background: var(--surface); }
+
+.chart-type-button.active {
+  color: #fff;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.chart-tooltip__ohlc {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 12px;
+  margin: 0;
+  font-size: .78rem;
   font-variant-numeric: tabular-nums;
 }
 
-.watchlist__name {
-  font-weight: 500;
-  max-width: 140px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.chart-tooltip__ohlc > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
 }
 
-.watchlist__symbol {
-  color: var(--text-muted);
-  font-family: ui-monospace, Consolas, monospace;
-  font-size: 0.75rem;
-}
-
-.watchlist__change--up {
-  color: #2e7d32;
-}
-
-.watchlist__change--down {
-  color: #c62828;
-}
-
-.watchlist__note {
-  color: var(--text-muted);
-  font-size: 0.75rem;
-  margin: 14px 0 0;
-  white-space: normal;
-}
-
-.watchlist--error {
-  color: #c62828;
-  padding: 16px;
-}
+.chart-tooltip__ohlc dt { color: var(--text-muted); }
+.chart-tooltip__ohlc dd { margin: 0; color: var(--text); font-weight: 600; }

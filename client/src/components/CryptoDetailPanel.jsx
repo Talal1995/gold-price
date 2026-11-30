@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { fetchCryptoHistory } from '../api';
+import { fetchCryptoCandles, fetchCryptoHistory } from '../api';
 import PriceTicker from './PriceTicker';
 import RangeSelector from './RangeSelector';
 import PriceChart from './PriceChart';
@@ -13,6 +13,13 @@ export default function CryptoDetailPanel({ coin, defaultRange = '1d' }) {
   const [history, setHistory] = useState({ points: [], currency: 'USD' });
   const [historyLoading, setHistoryLoading] = useState(true);
   const [historyError, setHistoryError] = useState(null);
+  const [candlesResponse, setCandlesResponse] = useState({ key: null, candles: [], error: null });
+  const [chartType, setChartType] = useState('line');
+  const candlesKey = `${coin?.id || ''}:${range}`;
+  const candlesReady = candlesResponse.key === candlesKey;
+  const candles = candlesReady ? candlesResponse.candles : [];
+  const candlesLoading = chartType === 'candles' && Boolean(coin?.id) && !candlesReady;
+  const candlesError = candlesReady ? candlesResponse.error : null;
 
   useEffect(() => {
     if (!coin?.id) return undefined;
@@ -38,6 +45,26 @@ export default function CryptoDetailPanel({ coin, defaultRange = '1d' }) {
     };
   }, [coin?.id, range]);
 
+  useEffect(() => {
+    if (chartType !== 'candles' || !coin?.id || candlesResponse.key === candlesKey) return undefined;
+
+    let cancelled = false;
+
+    fetchCryptoCandles(coin.id, range)
+      .then((data) => {
+        if (!cancelled) {
+          setCandlesResponse({ key: candlesKey, candles: data.candles || [], error: null });
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) setCandlesResponse({ key: candlesKey, candles: [], error: err.message });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [coin?.id, range, chartType, candlesKey, candlesResponse.key]);
+
   if (!coin) return null;
 
   return (
@@ -46,10 +73,15 @@ export default function CryptoDetailPanel({ coin, defaultRange = '1d' }) {
       <RangeSelector selected={range} onSelect={setRange} disabled={historyLoading} />
       <PriceChart
         points={history.points}
+        candles={candles}
         range={range}
         currency={history.currency}
         loading={historyLoading}
         error={historyError}
+        candlesLoading={candlesLoading}
+        candlesError={candlesError}
+        chartType={chartType}
+        onChartTypeChange={setChartType}
       />
     </section>
   );

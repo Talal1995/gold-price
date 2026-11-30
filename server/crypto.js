@@ -187,3 +187,40 @@ export function getCryptoHistory(id, rangeKey) {
   });
 }
 
+export function getCryptoCandles(id, rangeKey) {
+  const days = DAYS_BY_RANGE[rangeKey];
+  if (!days) {
+    const err = new Error(
+      `Invalid range "${rangeKey}". Valid values: ${Object.keys(DAYS_BY_RANGE).join(', ')}`
+    );
+    err.status = 400;
+    throw err;
+  }
+
+  return withCache(`crypto:candles:${id}:${rangeKey}`, HISTORY_TTL_MS, async () => {
+    const data = await getJsonWithRetry(
+      `${API}/coins/${encodeURIComponent(id)}/ohlc?vs_currency=usd&days=${days}`
+    );
+
+    let candles = (data || [])
+      .map(([time, open, high, low, close]) => ({
+        time,
+        open,
+        high,
+        low,
+        close,
+        price: close,
+      }))
+      .filter((candle) =>
+        [candle.time, candle.open, candle.high, candle.low, candle.close].every(Number.isFinite)
+      );
+
+    if (rangeKey === '1h') {
+      const cutoff = Date.now() - 60 * 60 * 1000;
+      candles = candles.filter((candle) => candle.time >= cutoff);
+    }
+
+    return { id, range: rangeKey, currency: 'USD', candles, capped: rangeKey === '5y' };
+  });
+}
+

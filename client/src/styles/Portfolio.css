@@ -980,3 +980,310 @@
    
    All media queries are defined alongside the components they style. */
 
+/* Portfolio theme aligned with the markets dashboard */
+.portfolio-container {
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  color: var(--text);
+  background: transparent;
+  font: inherit;
+}
+
+.portfolio-container .portfolio-header,
+.portfolio-container .asset-section {
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(25, 37, 48, .035);
+  backdrop-filter: none;
+}
+
+.portfolio-container .portfolio-header {
+  margin-bottom: 18px;
+}
+
+.portfolio-container .header-top {
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.portfolio-container .portfolio-header h2 {
+  color: var(--ink);
+  font-size: clamp(1.35rem, 2vw, 1.65rem);
+  font-weight: 650;
+  letter-spacing: -.035em;
+}
+
+.portfolio-container .hide-toggle-btn,
+.portfolio-container .hide-toggle-btn.hidden {
+  padding: 8px 12px;
+  color: var(--text);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  box-shadow: none;
+  font-size: .82rem;
+  transition: background .16s ease, border-color .16s ease;
+}
+
+.portfolio-container .hide-toggle-btn:hover,
+.portfolio-container .hide-toggle-btn.hidden:hover {
+  background: var(--canvas-soft);
+  border-color: var(--accent);
+  box-shadow: none;
+  transform: none;
+}
+
+.portfolio-container .header-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.portfolio-container .stat-card {
+  min-width: 0;
+  padding: 16px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-soft);
+  border-left: 1px solid var(--border-soft);
+  border-radius: 8px;
+  transition: border-color .15s ease, background .15s ease;
+}
+
+.portfolio-container .stat-card:hover {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  box-shadow: none;
+  transform: none;
+}
+
+.portfolio-container .stat-card.total-value {
+  grid-column: span 2;
+  background: #fbf8ef;
+  border-color: #e9dfc5;
+  border-left: 3px solid var(--gold-accent);
+}
+
+.portfolio-container .stat-card.total-value .stat-label,
+.portfolio-container .stat-card.total-value .stat-amount {
+  color: var(--ink);
+}
+
+.portfolio-container .stat-label,
+.portfolio-container .stat-box .label {
+  color: var(--text-faint);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .075em;
+}
+
+.portfolio-container .stat-amount {
+  color: var(--ink);
+  font-size: clamp(1rem, 1.5vw, 1.3rem);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+
+.portfolio-container .stat-amount.gold-color,
+.portfolio-container .gold-section .stat-box .value,
+.portfolio-container .gold-card .holding-value {
+  color: var(--accent-strong);
+}
+
+.portfolio-container .stat-amount.crypto-color,
+.portfolio-container .crypto-section .stat-box .value,
+.portfolio-container .crypto-card .holding-price {
+  color: var(--ink);
+}
+
+.portfolio-container .stat-time {
+  color: var(--text-muted);
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.portfolio-container .error-banner {
+  margin-bottom: 16px;
+  padding: 12px 15px;
+  color: var(--negative);
+  background: #fbf1f0;
+  border: 1px solid #efd6d3;
+  border-left: 3px solid var(--negative);
+  border-radius: 7px;
+  font-size: .86rem;
+}
+
+.portfolio-container .asset-section {
+  margin-bottom: 16px;
+  padding: 22px;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.portfolio-container .asset-section:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 3px 10px rgba(25, 37, 48, .05);
+}
+
+.portfolio-container .section-header {
+  align-items: center;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.portfolio-container .section-header h3 {
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -.02em;
+}
+
+.portfolio-container .gold-section .section-header h3 {
+  color: var(--accent-strong);
+}
+
+.portfolio-container .section-price {
+  padding: 6px 10px;
+  color: var(--text-muted);
+  background: var(--canvas-soft);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.portfolio-container .holdings-grid {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.portfolio-container .holding-card {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.portfolio-container .holding-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 3px 10px rgba(25, 37, 48, .05);
+  transform: none;
+}
+
+.portfolio-container .gold-card,
+.portfolio-container .crypto-card {
+  background: var(--surface-raised);
+}
+
+.portfolio-container .gold-card { border-top: 2px solid var(--gold-accent); }
+.portfolio-container .crypto-card { border-top: 2px solid var(--silver-accent); }
+
+.portfolio-container .holding-header {
+  padding: 12px 14px;
+  background: var(--canvas-soft);
+}
+
+.portfolio-container .holding-weight,
+.portfolio-container .holding-amount {
+  color: var(--ink);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.portfolio-container .holding-purity,
+.portfolio-container .holding-symbol {
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.portfolio-container .holding-body { padding: 14px; }
+.portfolio-container .holding-footer {
+  padding: 12px 14px;
+  background: transparent;
+  border-top: 1px solid var(--border-soft);
+}
+
+.portfolio-container .holding-label {
+  color: var(--text-faint);
+  font-size: .67rem;
+  font-weight: 700;
+  letter-spacing: .075em;
+}
+
+.portfolio-container .holding-data,
+.portfolio-container .holding-value,
+.portfolio-container .holding-price {
+  color: var(--ink);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.portfolio-container .crypto-card .holding-price {
+  font-family: inherit;
+  font-size: .92rem;
+  overflow-wrap: anywhere;
+}
+
+.portfolio-container .change-indicator {
+  font-size: .82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.portfolio-container .change-indicator.positive { color: var(--positive); }
+.portfolio-container .change-indicator.negative { color: var(--negative); }
+
+.portfolio-container .stats-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.portfolio-container .stat-box {
+  padding: 13px;
+  background: var(--canvas-soft);
+  border: 1px solid var(--border-soft);
+  border-radius: 7px;
+  transition: border-color .15s ease, background .15s ease;
+}
+
+.portfolio-container .stat-box:hover {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  box-shadow: none;
+  transform: none;
+}
+
+.portfolio-container .stat-box .value {
+  color: var(--ink);
+  font-size: .95rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .portfolio-container .header-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .portfolio-container .stat-card.total-value { grid-column: span 2; }
+  .portfolio-container .portfolio-header,
+  .portfolio-container .asset-section { padding: 18px; }
+}
+
+@media (max-width: 480px) {
+  .portfolio-container .header-stats,
+  .portfolio-container .stats-grid { grid-template-columns: 1fr; }
+  .portfolio-container .stat-card.total-value { grid-column: auto; }
+  .portfolio-container .portfolio-header,
+  .portfolio-container .asset-section { padding: 15px; }
+  .portfolio-container .header-top { align-items: flex-start; }
+  .portfolio-container .holdings-grid { grid-template-columns: 1fr; }
+}
+

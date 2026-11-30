@@ -32,6 +32,7 @@ export default function InstrumentPanel({
   const [history, setHistory] = useState({ points: [], currency: 'USD' });
   const [historyLoading, setHistoryLoading] = useState(true);
   const [historyError, setHistoryError] = useState(null);
+  const [chartType, setChartType] = useState('line');
 
   const loadLivePrice = useCallback(async () => {
     try {
@@ -95,7 +96,11 @@ export default function InstrumentPanel({
     fetchHistoryFn(instrumentId, range)
       .then((data) => {
         if (cancelled) return;
-        setHistory({ points: data.points || [], currency: data.currency || 'USD' });
+        setHistory({
+          points: data.points || [],
+          candles: data.candles || [],
+          currency: data.currency || 'USD',
+        });
       })
       .catch((err) => {
         if (cancelled) return;
@@ -125,10 +130,13 @@ export default function InstrumentPanel({
       <RangeSelector selected={range} onSelect={setRange} disabled={historyLoading} />
       <PriceChart
         points={history.points}
+        candles={history.candles}
         range={range}
         currency={history.currency}
         loading={historyLoading}
         error={historyError}
+        chartType={chartType}
+        onChartTypeChange={setChartType}
       />
     </section>
   );
