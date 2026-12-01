@@ -69,17 +69,20 @@ export default function MarketSummaryStrip({ onOpenMetals }) {
 
   if (!summary) {
     return (
-      <div className="market-strip" aria-busy="true" aria-label="Market summary">
-        {error ? (
-          <div className="market-strip__item market-strip__item--error">
-            Market summary unavailable.
-            <button type="button" className="market-strip__refresh" onClick={refresh} disabled={refreshing}>
-              Retry
-            </button>
-          </div>
-        ) : (
-          [0, 1, 2, 3, 4].map((i) => <div key={i} className="market-strip__item market-strip__item--placeholder" />)
-        )}
+      <div className="market-strip-scroll">
+        <div className="market-strip" aria-busy="true" aria-label="Market summary">
+          {error ? (
+            <div className="market-strip__item market-strip__item--error">
+              Market summary unavailable.
+              <button type="button" className="market-strip__refresh" onClick={refresh} disabled={refreshing}>
+                Retry
+              </button>
+            </div>
+          ) : (
+            [0, 1, 2, 3, 4].map((i) => <div key={i} className="market-strip__item market-strip__item--placeholder" />)
+          )}
+        </div>
+        <span className="horizontal-swipe-hint" aria-hidden="true">Swipe ↔</span>
       </div>
     );
   }
@@ -87,65 +90,68 @@ export default function MarketSummaryStrip({ onOpenMetals }) {
   const { market, usd, metals } = summary;
 
   return (
-    <div className="market-strip" role="region" aria-label="Market summary">
-      {market && (
-        <div className={`market-strip__item market-strip__session market-strip__session--${market.status}`}>
-          <span className="market-strip__kicker">
-            <span className="market-strip__dot" aria-hidden="true" />
-            {market.exchange}
-          </span>
-          <span className="market-strip__value">{market.label}</span>
-          <span className="market-strip__sub">{sessionDetail(market)}</span>
-        </div>
-      )}
-
-      {usd.length > 0 && (
-        <div className="market-strip__item market-strip__usd">
-          <span className="market-strip__kicker">USD</span>
-          {usd.map((q) => (
-            <span key={q.id} className="market-strip__pair" title={q.label}>
-              <span className="market-strip__symbol">{q.symbolLabel}</span>
-              <span className="market-strip__value">{q.price?.toFixed(q.decimals)}</span>
-              <span className="market-strip__source">{q.id === 'dxy' ? 'Index' : 'Spot'}</span>
-              <Change value={q.changePercent} />
+    <div className="market-strip-scroll">
+      <div className="market-strip" role="region" aria-label="Market summary">
+        {market && (
+          <div className={`market-strip__item market-strip__session market-strip__session--${market.status}`}>
+            <span className="market-strip__kicker">
+              <span className="market-strip__dot" aria-hidden="true" />
+              {market.exchange}
             </span>
-          ))}
-        </div>
-      )}
+            <span className="market-strip__value">{market.label}</span>
+            <span className="market-strip__sub">{sessionDetail(market)}</span>
+          </div>
+        )}
 
-      {metals.map((m) => (
-        <button
-          key={m.id}
-          type="button"
-          className={`market-strip__item market-strip__metal market-strip__metal--${m.id}`}
-          onClick={onOpenMetals}
-          title={`${m.label} spot (${m.symbolLabel}) · day change from futures — open Metals`}
-        >
-          <span className="market-strip__kicker">{m.label} <span className="market-strip__source">Spot</span></span>
-          <span className="market-strip__pair">
-            <span className="market-strip__value">{formatCurrency(m.price, m.currency)}</span>
-            <Change value={m.changePercent} />
-          </span>
-          {Number.isFinite(m.changePercent) && <span className="market-strip__source">Change: futures</span>}
-        </button>
-      ))}
+        {usd.length > 0 && (
+          <div className="market-strip__item market-strip__usd">
+            <span className="market-strip__kicker">USD</span>
+            {usd.map((q) => (
+              <span key={q.id} className="market-strip__pair" title={q.label}>
+                <span className="market-strip__symbol">{q.symbolLabel}</span>
+                <span className="market-strip__value">{q.price?.toFixed(q.decimals)}</span>
+                <span className="market-strip__source">{q.id === 'dxy' ? 'Index' : 'Spot'}</span>
+                <Change value={q.changePercent} />
+              </span>
+            ))}
+          </div>
+        )}
 
-      <div className={`market-strip__item market-strip__updated${error ? ' market-strip__updated--error' : ''}`}>
-        <span className="market-strip__kicker">{error ? 'Update failed' : 'Last refresh'}</span>
-        <span className="market-strip__pair">
-          <span className="market-strip__value">{timeOf(summary.generatedAt, true)}</span>
+        {metals.map((m) => (
           <button
+            key={m.id}
             type="button"
-            className={`market-strip__refresh${refreshing ? ' is-spinning' : ''}`}
-            onClick={refresh}
-            disabled={refreshing}
-            aria-label="Refresh market summary"
-            title={error ? `Showing earlier data. ${error}` : 'Refresh market summary'}
+            className={`market-strip__item market-strip__metal market-strip__metal--${m.id}`}
+            onClick={onOpenMetals}
+            title={`${m.label} spot (${m.symbolLabel}) · day change from futures — open Metals`}
           >
-            ↻
+            <span className="market-strip__kicker">{m.label} <span className="market-strip__source">Spot</span></span>
+            <span className="market-strip__pair">
+              <span className="market-strip__value">{formatCurrency(m.price, m.currency)}</span>
+              <Change value={m.changePercent} />
+            </span>
+            {Number.isFinite(m.changePercent) && <span className="market-strip__source">Change: futures</span>}
           </button>
-        </span>
+        ))}
+
+        <div className={`market-strip__item market-strip__updated${error ? ' market-strip__updated--error' : ''}`}>
+          <span className="market-strip__kicker">{error ? 'Update failed' : 'Last refresh'}</span>
+          <span className="market-strip__pair">
+            <span className="market-strip__value">{timeOf(summary.generatedAt, true)}</span>
+            <button
+              type="button"
+              className={`market-strip__refresh${refreshing ? ' is-spinning' : ''}`}
+              onClick={refresh}
+              disabled={refreshing}
+              aria-label="Refresh market summary"
+              title={error ? `Showing earlier data. ${error}` : 'Refresh market summary'}
+            >
+              ↻
+            </button>
+          </span>
+        </div>
       </div>
+      <span className="horizontal-swipe-hint" aria-hidden="true">Swipe ↔</span>
     </div>
   );
 }

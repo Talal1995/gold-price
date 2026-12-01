@@ -86,9 +86,11 @@
 .movers__chip--down.is-selected { background: #fbeeee; border-color: var(--negative); }
 .movers__symbol { font-weight: 700; }
 .movers__change { font-weight: 600; }
-.market-strip { position: relative; z-index: 1; display: flex; gap: 8px; margin: 15px -3px -3px; padding: 3px; overflow-x: auto; scrollbar-width: none; }
-.market-strip::-webkit-scrollbar { display: none; }
-.market-strip__item { display: flex; flex: 0 0 auto; flex-direction: column; justify-content: center; gap: 3px; min-width: 126px; min-height: 54px; padding: 8px 12px; color: #fff; text-align: left; font: inherit; background: rgba(0,0,0,.16); border: 1px solid rgba(255,255,255,.1); border-radius: 11px; }
+.market-strip-scroll { position: relative; z-index: 1; min-width: 0; margin: 15px -3px -3px; }
+.market-strip { display: flex; gap: 8px; min-width: 0; max-width: 100%; padding: 3px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x; scroll-snap-type: x proximity; scroll-padding-inline: 3px; scrollbar-color: rgba(255,255,255,.45) transparent; scrollbar-width: thin; }
+.market-strip::-webkit-scrollbar { height: 4px; }
+.market-strip::-webkit-scrollbar-thumb { background: rgba(255,255,255,.45); border-radius: 999px; }
+.market-strip__item { display: flex; flex: 0 0 auto; flex-direction: column; justify-content: center; gap: 3px; min-width: 126px; min-height: 54px; padding: 8px 12px; color: #fff; text-align: left; font: inherit; background: rgba(0,0,0,.16); border: 1px solid rgba(255,255,255,.1); border-radius: 11px; scroll-snap-align: start; }
 .market-strip__item--placeholder { width: 140px; background: linear-gradient(90deg, rgba(255,255,255,.05) 0%, rgba(255,255,255,.12) 45%, rgba(255,255,255,.05) 90%); background-size: 220% 100%; animation: skeleton-shimmer 1.4s ease-in-out infinite; }
 .market-strip__item--error { flex-direction: row; align-items: center; gap: 10px; color: rgba(255,255,255,.75); font-size: .8rem; }
 .market-strip__kicker { display: inline-flex; align-items: center; gap: 6px; color: rgba(255,255,255,.58); font-size: .62rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
@@ -181,10 +183,12 @@
 .chart-type-button:hover { color: var(--text); background: var(--surface); }
 .chart-type-button.active { color: #fff; background: var(--ink); border-color: var(--ink); }
 
-.tabs { display: flex; gap: 6px; margin: 0 0 26px; padding: 5px; overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 4px 14px rgba(25,37,48,.035); scrollbar-width: thin; }
-.tab-button { position: relative; flex: 0 0 auto; padding: 9px 17px; color: var(--text-muted); background: transparent; border: 0; border-radius: 8px; cursor: pointer; font-size: .84rem; font-weight: 700; white-space: nowrap; transition: .16s ease; }
+.tabs-scroll { position: relative; min-width: 0; margin: 0 0 26px; }
+.tabs { display: flex; gap: 6px; min-width: 0; max-width: 100%; padding: 5px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x; scroll-snap-type: x proximity; scroll-padding-inline: 5px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 4px 14px rgba(25,37,48,.035); scrollbar-width: thin; }
+.tab-button { position: relative; flex: 0 0 auto; padding: 9px 17px; color: var(--text-muted); background: transparent; border: 0; border-radius: 8px; cursor: pointer; font-size: .84rem; font-weight: 700; white-space: nowrap; transition: .16s ease; scroll-snap-align: start; }
 .tab-button:hover { color: var(--text); background: var(--canvas-soft); }
 .tab-button.active { color: #fff; background: var(--ink); box-shadow: 0 3px 7px rgba(18,32,46,.18); }
+.horizontal-swipe-hint { display: none; }
 .metals-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); align-items: start; gap: 20px; }
 .metals-grid > * { min-width: 0; }
 .metals-grid > :nth-child(1) .price-ticker::before { background: var(--gold-accent); }
@@ -271,8 +275,8 @@
 
 :where(button, a, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid rgba(43,106,82,.35); outline-offset: 2px; }
 @media (max-width: 980px) { .metals-grid { grid-template-columns: 1fr; gap: 16px; } .stocks-layout { grid-template-columns: minmax(245px,320px) minmax(0,1fr); } }
-@media (max-width: 760px) { .app { width: min(100% - 32px, 620px); padding-top: 20px; } .app__header { margin-bottom: 20px; padding: 18px 17px; border-radius: 16px; } .header-content { align-items: flex-start; } .market-strip { margin-right: -4px; } .market-strip__item { min-width: 116px; } .market-strip__updated { margin-left: 0; } .stocks-layout { grid-template-columns: 1fr; } .chart-status { height: 320px; min-height: 260px; } }
-@media (max-width: 480px) { .app { width: calc(100% - 24px); padding: 12px 0 32px; } .app__header h1 { font-size: 1.8rem; } .metals-grid { gap: 13px; } .price-ticker { padding: 18px 17px 17px 20px; } .chart-card { padding: 16px 13px 13px; } .range-selector { width: 100%; justify-content: space-between; } .range-button { flex: 1 1 auto; min-width: 0; padding-inline: 5px; } .tabs { margin-bottom: 18px; } .tab-button { padding: 8px 12px; }
+@media (max-width: 760px) { .app { width: min(100% - 32px, 620px); padding-top: 20px; } .app__header { margin-bottom: 20px; padding: 18px 17px; border-radius: 16px; } .header-content { align-items: flex-start; } .market-strip-scroll { margin-right: -4px; } .market-strip__item { min-width: 116px; } .market-strip__updated { margin-left: 0; } .stocks-layout { grid-template-columns: 1fr; } .chart-status { height: 320px; min-height: 260px; } .horizontal-swipe-hint { position: absolute; z-index: 2; top: 50%; right: 8px; display: block; padding: 3px 7px; color: #fff; background: rgba(18,38,51,.88); border: 1px solid rgba(255,255,255,.25); border-radius: 999px; box-shadow: 0 2px 6px rgba(18,38,51,.2); font-size: .58rem; font-weight: 750; line-height: 1.3; pointer-events: none; transform: translateY(-50%); white-space: nowrap; } }
+@media (max-width: 480px) { .app { width: calc(100% - 24px); padding: 12px 0 32px; } .app__header h1 { font-size: 1.8rem; } .metals-grid { gap: 13px; } .price-ticker { padding: 18px 17px 17px 20px; } .chart-card { padding: 16px 13px 13px; } .range-selector { width: 100%; justify-content: space-between; } .range-button { flex: 1 1 auto; min-width: 0; padding-inline: 5px; } .tabs-scroll { margin-bottom: 18px; } .tab-button { padding: 8px 12px; }
   .watchlist th, .watchlist td { padding-inline: 4px; }
   .watchlist__change { min-width: 52px; padding-inline: 4px; }
   .watchlist__name { max-width: 108px; }
