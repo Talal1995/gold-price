@@ -12,6 +12,7 @@ import {
   getCryptoLive,
   getCryptoHistory,
   getCryptoCandles,
+  searchCryptoMarkets,
 } from './crypto.js';
 import { withCache } from './cache.js';
 import { createChatRouter } from './chat.js';
@@ -401,6 +402,20 @@ app.get('/api/crypto/markets', async (req, res) => {
   } catch (err) {
     console.error(`Failed to fetch crypto markets page ${page}:`, err.message);
     res.status(err.status || 502).json({ error: `Failed to fetch coins: ${err.message}` });
+  }
+});
+
+app.get('/api/crypto/search', async (req, res) => {
+  const q = String(req.query.q || '').trim();
+  if (q.length < 2 || q.length > 50) {
+    return res.status(400).json({ error: 'Provide ?q= with 2-50 characters' });
+  }
+
+  try {
+    res.json({ query: q, coins: await searchCryptoMarkets(q) });
+  } catch (err) {
+    console.error(`Failed to search coins for "${q}":`, err.message);
+    res.status(err.status || 502).json({ error: `Failed to search coins: ${err.message}` });
   }
 });
 

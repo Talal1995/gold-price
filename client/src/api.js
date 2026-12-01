@@ -10,8 +10,8 @@ export const TIME_RANGES = [
   { key: '5y', label: '5Y' },
 ];
 
-async function getJson(url) {
-  const response = await fetch(url);
+async function getJson(url, options) {
+  const response = await fetch(url, options);
   const data = await response.json().catch(() => null);
   if (!response.ok) {
     throw new Error(data?.error || `Request to ${url} failed with ${response.status}`);
@@ -79,6 +79,10 @@ export function fetchCryptoList() {
 
 export function fetchCryptoMarkets(page) {
   return getJson(`/api/crypto/markets?page=${encodeURIComponent(page)}`);
+}
+
+export function searchCryptoMarkets(query, { signal } = {}) {
+  return getJson(`/api/crypto/search?q=${encodeURIComponent(query)}`, { signal });
 }
 
 export function fetchCryptoLive(id) {

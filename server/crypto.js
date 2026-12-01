@@ -258,3 +258,19 @@ export function searchCrypto(query) {
     }));
   });
 }
+
+export const MARKET_SEARCH_LIMIT = 15;
+
+// Search hits enriched with live price/24h change (one /coins/markets call),
+// so coins outside the loaded market-cap pages can appear in the coin list.
+// Results keep CoinGecko's relevance order.
+export function searchCryptoMarkets(query) {
+  const q = query.trim();
+  return withCache(`crypto:search-markets:${q.toLowerCase()}`, LIST_TTL_MS, async () => {
+    const hits = (await searchCrypto(q)).slice(0, MARKET_SEARCH_LIMIT);
+    if (!hits.length) return [];
+    const data = await fetchMarkets(`ids=${hits.map((h) => encodeURIComponent(h.id)).join(',')}`);
+    const byId = new Map(data.map((entry) => [entry.id, mapMarketEntry(entry)]));
+    return hits.map((h) => byId.get(h.id)).filter(Boolean);
+  });
+}

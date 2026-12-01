@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { fetchCryptoLive, fetchLivePriceBatch } from '../api';
 import { useFavoritesContext } from '../context/FavoritesContext';
 import FavoriteButton from '../components/FavoriteButton';
+import ChangePill from '../components/ChangePill';
 import { formatCurrency } from '../utils/format';
 
 const POLL_MS = 30000;
@@ -68,8 +69,8 @@ export default function WatchlistPage({ onOpenQuote }) {
               <tr>
                 <th aria-label="Favorite" />
                 <th>Name</th>
-                <th>Price</th>
-                <th>Change</th>
+                <th className="watchlist__num">Price</th>
+                <th className="watchlist__num">Change</th>
               </tr>
             </thead>
             <tbody>
@@ -85,12 +86,12 @@ export default function WatchlistPage({ onOpenQuote }) {
                   >
                     <td><FavoriteButton item={item} /></td>
                     <td>
-                      <div className="watchlist__name">{item.label}</div>
+                      <div className="watchlist__name" title={item.label}>{item.label}</div>
                       <div className="watchlist__symbol">{item.symbolLabel}</div>
                     </td>
-                    <td>{loading && !quote ? '…' : quote?.error ? '—' : formatCurrency(quote?.price, quote?.currency)}</td>
-                    <td className={direction ? `watchlist__change--${direction}` : ''}>
-                      {hasChange ? `${quote.changePercent >= 0 ? '▲' : '▼'} ${Math.abs(quote.changePercent).toFixed(2)}%` : '—'}
+                    <td className="watchlist__num watchlist__price">{loading && !quote ? '…' : quote?.error ? '—' : formatCurrency(quote?.price, quote?.currency)}</td>
+                    <td className="watchlist__num">
+                      <ChangePill value={hasChange ? quote.changePercent : null} direction={direction} />
                     </td>
                   </tr>
                 );
