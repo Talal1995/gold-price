@@ -4,12 +4,13 @@ import fetch from 'node-fetch';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { existsSync } from 'fs';
-import { ALL_INSTRUMENTS, findInstrument } from './instruments.js';
+import { ALL_INSTRUMENTS, STOCKS, findInstrument } from './instruments.js';
 import { getCryptoWatchlist, getCryptoLive, getCryptoHistory, getCryptoCandles } from './crypto.js';
 import { withCache } from './cache.js';
 import { createChatRouter } from './chat.js';
 import { searchMarkets } from './search.js';
 import { getFavorites, setFavorites, sanitizeFavorites, MAX_FAVORITES } from './favorites.js';
+import { rankMovers, toMover } from './movers.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -234,6 +235,42 @@ app.get('/api/price/live-batch', async (req, res) => {
   );
 
   res.json(results);
+});
+
+// Top movers over the curated catalog (stocks) or the crypto watchlist. The
+// stock variant fans out to one Yahoo request per ticker, so the whole
+// result is cached briefly to keep polling cheap.
+const MOVERS_TTL_MS = 30_000;
+
+app.get('/api/movers', async (req, res) => {
+  const { type } = req.query;
+  try {
+    if (type === 'stocks') {
+      const movers = await withCache('movers:stocks', MOVERS_TTL_MS, async () => {
+        const stocks = STOCKS.filter((s) => s.type === 'stock');
+        const settled = await Promise.allSettled(stocks.map((s) => fetchLivePrice(s)));
+        const quotes = settled.filter((r) => r.status === 'fulfilled').map((r) => r.value);
+        if (quotes.length === 0) throw new Error('No stock quotes available');
+        const { gainers, losers } = rankMovers(quotes);
+        return {
+          gainers: gainers.map((q) => toMover(q, 'stock')),
+          losers: losers.map((q) => toMover(q, 'stock')),
+        };
+      });
+      return res.json(movers);
+    }
+    if (type === 'crypto') {
+      const { gainers, losers } = rankMovers(await getCryptoWatchlist());
+      return res.json({
+        gainers: gainers.map((q) => toMover(q, 'crypto')),
+        losers: losers.map((q) => toMover(q, 'crypto')),
+      });
+    }
+    res.status(400).json({ error: 'Provide ?type=stocks or ?type=crypto' });
+  } catch (err) {
+    console.error(`Failed to compute ${type} movers:`, err.message);
+    res.status(err.status || 502).json({ error: `Failed to load top movers` });
+  }
 });
 
 // ---------------------------------------------------------------------------

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { fetchInstruments } from '../api';
 import StockWatchlist from '../components/StockWatchlist';
 import InstrumentPanel from '../components/InstrumentPanel';
+import TopMovers from '../components/TopMovers';
 
 export default function StocksPage() {
   const [instruments, setInstruments] = useState([]);
@@ -29,6 +30,8 @@ export default function StocksPage() {
   }
 
   return (
+    <>
+    <TopMovers type="stocks" selectedId={selectedId} onSelect={setSelectedId} />
     <div className="stocks-layout">
       <aside className="stocks-layout__watchlist">
         <h2 className="chart-card__title">NASDAQ, Mag 7 &amp; top 20 by market cap*</h2>
@@ -45,5 +48,6 @@ export default function StocksPage() {
         </div>
       )}
     </div>
+    </>
   );
 }

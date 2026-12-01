@@ -65,6 +65,10 @@ export function fetchLivePriceBatch(ids) {
   return getJson(`/api/price/live-batch?ids=${encodeURIComponent(ids.join(','))}`);
 }
 
+export function fetchTopMovers(type) {
+  return getJson(`/api/movers?type=${encodeURIComponent(type)}`);
+}
+
 export function fetchPriceHistory(id, range) {
   return getJson(`/api/price/history?id=${encodeURIComponent(id)}&range=${encodeURIComponent(range)}`);
 }

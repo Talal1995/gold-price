@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { fetchCryptoList } from '../api';
 import CryptoWatchlist from '../components/CryptoWatchlist';
 import CryptoDetailPanel from '../components/CryptoDetailPanel';
+import TopMovers from '../components/TopMovers';
 
 // The list endpoint already returns live quotes alongside the coin catalog
 // (see server/crypto.js), so one poll serves both the watchlist and keeps
@@ -40,6 +41,8 @@ export default function CryptoPage() {
   }, []);
 
   return (
+    <>
+    <TopMovers type="crypto" selectedId={selectedId} onSelect={setSelectedId} />
     <div className="stocks-layout">
       <aside className="stocks-layout__watchlist">
         <h2 className="chart-card__title">Top 20 by market cap + Cookie, Trump &amp; WLFI</h2>
@@ -61,5 +64,6 @@ export default function CryptoPage() {
         </div>
       )}
     </div>
+    </>
   );
 }
