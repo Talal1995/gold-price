@@ -5,8 +5,22 @@ prices and a historical chart with switchable time ranges (1H, 1D, 1W, 1M, 6M, 1
 Use **Log in** to open the sign-in form and access **My Portfolio** alongside the market tabs.
 Logging out returns to the public markets.
 
-The portfolio and sign-in are a demo, not a privacy boundary: holdings are included in the
-client code and authentication uses an in-memory session. Do not use this setup for private data.
+Signed-in watchlists are saved in this browser, separately for each account, and survive signing
+out and server restarts. On first sign-in in a browser, the app imports the server's watchlist.
+Later changes are also sent to the server, but the browser copy is authoritative on that device:
+watchlists do not automatically synchronize between devices, and clearing browser site data removes
+the local copy. The free Render service's server files are temporary, so they are not a durable
+backup. Use the same browser and device to retain the watchlist.
+
+Sign-in remains active on the same browser until logout. Sessions are stored in the browser and
+validated against the server; server session records are stored in `server/data/sessions.json`
+(or the path in `SESSIONS_FILE`). The server storage must persist across restarts: free Render
+instances use temporary storage, so a redeploy or instance replacement can require signing in
+again. Clearing browser site data also signs the user out.
+
+The portfolio and sign-in are a demo, not a privacy boundary: holdings and demo credentials are
+included in the source, and sessions do not expire automatically. Do not use this setup for
+private data or on a shared device.
 
 ## Market assistant
 

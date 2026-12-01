@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { fetchCryptoLive, fetchLivePriceBatch } from '../api';
+import { fetchCryptoQuotes, fetchLivePriceBatch } from '../api';
 import { useFavoritesContext } from '../context/FavoritesContext';
 import FavoriteButton from '../components/FavoriteButton';
 import ChangePill from '../components/ChangePill';
@@ -10,7 +10,7 @@ const POLL_MS = 30000;
 // The signed-in user's saved instruments with live prices. Clicking a row
 // opens the full quote view via onOpenQuote.
 export default function WatchlistPage({ onOpenQuote }) {
-  const { items, error: favoritesError } = useFavoritesContext();
+  const { items, ready, loading: favoritesLoading } = useFavoritesContext();
   const [quotes, setQuotes] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -27,9 +27,9 @@ export default function WatchlistPage({ onOpenQuote }) {
     async function poll() {
       const marketIds = entries.filter((e) => e.type !== 'crypto').map((e) => e.id);
       const cryptoIds = entries.filter((e) => e.type === 'crypto').map((e) => e.id);
-      const [market, ...crypto] = await Promise.allSettled([
+      const [market, crypto] = await Promise.allSettled([
         marketIds.length ? fetchLivePriceBatch(marketIds) : Promise.resolve([]),
-        ...cryptoIds.map((id) => fetchCryptoLive(id)),
+        cryptoIds.length ? fetchCryptoQuotes(cryptoIds) : Promise.resolve([]),
       ]);
       if (cancelled) return;
 
@@ -37,11 +37,15 @@ export default function WatchlistPage({ onOpenQuote }) {
       if (market.status === 'fulfilled') {
         for (const q of market.value) next[`market:${q.id}`] = q;
       }
-      crypto.forEach((result, i) => {
-        if (result.status === 'fulfilled') next[`crypto:${cryptoIds[i]}`] = result.value;
-      });
+      if (crypto.status === 'fulfilled') {
+        for (const quote of crypto.value) next[`crypto:${quote.id}`] = quote;
+      }
       setQuotes((prev) => ({ ...prev, ...next }));
-      setError(market.status === 'rejected' && !Object.keys(next).length ? market.reason.message : null);
+      const errors = [];
+      if (market.status === 'rejected') errors.push(`Market: ${market.reason.message}`);
+      if (crypto.status === 'rejected') errors.push(`Crypto: ${crypto.reason.message}`);
+      else if (crypto.value.length < cryptoIds.length) errors.push('Some crypto quotes are unavailable.');
+      setError(errors.length ? errors.join(' ') : null);
       setLoading(false);
     }
 
@@ -56,8 +60,9 @@ export default function WatchlistPage({ onOpenQuote }) {
   return (
     <section className="chart-card">
       <h2 className="chart-card__title">My Watchlist</h2>
-      {favoritesError && <div className="chart-status chart-status--error">{favoritesError}</div>}
-      {items.length === 0 ? (
+      {favoritesLoading ? (
+        <p className="watchlist__note" role="status">Loading watchlist…</p>
+      ) : !ready ? null : items.length === 0 ? (
         <p className="watchlist__note">
           Nothing saved yet. Tap the ☆ next to any instrument, or search for one above, to add it
           here.

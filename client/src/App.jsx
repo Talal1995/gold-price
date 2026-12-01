@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import './App.css';
 import Tabs from './components/Tabs';
 import Login from './components/Login';
@@ -13,6 +13,7 @@ import QuotePage from './pages/QuotePage';
 import WatchlistPage from './pages/WatchlistPage';
 import useFavorites from './hooks/useFavorites';
 import { FavoritesContext } from './context/FavoritesContext';
+import { logoutSession, verifySession } from './api';
 
 const TABS = [
   { key: 'portfolio', label: 'My Portfolio' },
@@ -38,6 +39,10 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [showLogin, setShowLogin] = useState(false);
   const [pickedInstrument, setPickedInstrument] = useState(null);
+  const [sessionError, setSessionError] = useState(null);
+  const [sessionRetry, setSessionRetry] = useState(0);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const sessionEpoch = useRef(0);
 
   const selectTab = (key) => {
     setPickedInstrument(null);
@@ -45,48 +50,113 @@ function App() {
   };
 
   useEffect(() => {
-    // Check for existing session on mount
-    const checkSession = () => {
-      const localSession = localStorage.getItem('user_session');
-      const sessionSession = sessionStorage.getItem('user_session');
-      
-      if (localSession) {
-        try {
-          const session = JSON.parse(localSession);
-          setUser({ email: session.email, token: session.token });
-          setActiveTab('portfolio');
-        } catch (e) {
-          console.error('Failed to parse session:', e);
+    let cancelled = false;
+    const epoch = sessionEpoch.current;
+    const checkSession = async () => {
+      try {
+        const saved = localStorage.getItem('user_session') || sessionStorage.getItem('user_session');
+        if (!saved) {
+          setSessionError(null);
+          return;
         }
-      } else if (sessionSession) {
-        try {
-          const session = JSON.parse(sessionSession);
-          setUser({ email: session.email, token: session.token });
-          setActiveTab('portfolio');
-        } catch (e) {
-          console.error('Failed to parse session:', e);
+        const session = JSON.parse(saved);
+        if (typeof session.token !== 'string' || !session.token) throw new Error('Invalid saved session');
+        const verified = await verifySession(session.token);
+        if (cancelled || epoch !== sessionEpoch.current) return;
+        if (typeof verified.email !== 'string' || !verified.email) throw new Error('Invalid session response');
+        localStorage.setItem('user_session', JSON.stringify({ email: verified.email, token: session.token }));
+        sessionStorage.removeItem('user_session');
+        setUser({ email: verified.email, token: session.token });
+        setActiveTab('portfolio');
+        setSessionError(null);
+      } catch (err) {
+        if (cancelled || epoch !== sessionEpoch.current) return;
+        if (err.status === 401) {
+          try {
+            localStorage.removeItem('user_session');
+            sessionStorage.removeItem('user_session');
+          } catch (storageError) {
+            setSessionError(`Unable to clear the expired session: ${storageError.message}`);
+            return;
+          }
+          setSessionError('Your previous session is no longer valid. Please sign in again.');
+        } else {
+          setSessionError(`Unable to restore your session: ${err.message}`);
         }
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-      setLoading(false);
     };
-
     checkSession();
+    return () => { cancelled = true; };
+  }, [sessionRetry]);
+
+  useEffect(() => {
+    const onStorage = (event) => {
+      if (event.key === 'user_session' && event.newValue === null) {
+        sessionEpoch.current += 1;
+        try {
+          sessionStorage.removeItem('user_session');
+        } catch (err) {
+          setSessionError(`Unable to clear the session in this tab: ${err.message}`);
+        }
+        setUser(null);
+        setPickedInstrument(null);
+        setActiveTab('metals');
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
   }, []);
 
   const handleLogin = (email, token) => {
     setUser({ email, token });
     setActiveTab('portfolio');
     setShowLogin(false);
+    setSessionError(null);
   };
 
-  const handleLogout = () => {
-    setUser(null);
+  const clearSession = () => {
     localStorage.removeItem('user_session');
     sessionStorage.removeItem('user_session');
+    setUser(null);
+    setPickedInstrument(null);
     setActiveTab('metals');
   };
 
-  const favorites = useFavorites(user?.token, handleLogout);
+  const handleUnauthorized = () => {
+    try {
+      clearSession();
+      setSessionError('Your session is no longer valid. Please sign in again.');
+    } catch (err) {
+      setUser(null);
+      setPickedInstrument(null);
+      setActiveTab('metals');
+      setSessionError(`Unable to clear the expired session: ${err.message}`);
+    }
+  };
+
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await logoutSession(user.token);
+      try {
+        clearSession();
+        setSessionError(null);
+      } catch (err) {
+        setUser(null);
+        setPickedInstrument(null);
+        setActiveTab('metals');
+        setSessionError(`Signed out on the server, but unable to clear the saved session: ${err.message}`);
+      }
+    } catch (err) {
+      setSessionError(`Unable to log out: ${err.message}`);
+    } finally {
+      setLoggingOut(false);
+    }
+  };
+
+  const favorites = useFavorites(user?.token, user?.email, handleUnauthorized);
 
   if (loading) {
     return <div className="app__loading">Loading...</div>;
@@ -112,7 +182,7 @@ function App() {
             {user ? (
               <>
                 <span className="user-email">{user.email}</span>
-                <button onClick={handleLogout} className="logout-btn">Logout</button>
+                <button onClick={handleLogout} className="logout-btn" disabled={loggingOut}>Logout</button>
               </>
             ) : (
               <button onClick={() => setShowLogin(true)} className="logout-btn">Log in</button>
@@ -128,6 +198,18 @@ function App() {
         onSelect={selectTab}
       />
 
+      {sessionError && (
+        <div className="favorites-error" role="alert">
+          {sessionError}
+          {!user && <button type="button" className="watchlist__retry" onClick={() => { setLoading(true); setSessionRetry((count) => count + 1); }}>Retry</button>}
+        </div>
+      )}
+      {favorites.error && (
+        <div className="favorites-error" role="alert">
+          {favorites.error}
+          {!favorites.ready && <button type="button" className="watchlist__retry" onClick={favorites.retry}>Retry</button>}
+        </div>
+      )}
       {pickedInstrument ? (
         <QuotePage instrument={pickedInstrument} onClose={() => setPickedInstrument(null)} />
       ) : (

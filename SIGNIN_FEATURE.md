@@ -8,11 +8,10 @@
   - **Email:** `talal@gmail.com`
   - **Password:** `m12341234`
 
-### 2. **Remember Me Functionality**
-- Users can opt-in to stay logged in by checking "Remember me"
-- Session persists in browser localStorage (with Remember Me)
-- Session stored in sessionStorage for security (without Remember Me)
-- Automatic session restoration on page reload
+### 2. **Persistent Sign-In**
+- Sessions are retained in browser localStorage until logout or site data is cleared.
+- The server validates sessions on page load and revokes them on logout.
+- Server sessions use a local file; ephemeral hosting storage can require another sign-in.
 
 ### 3. **Personal Gold Portfolio Dashboard**
 - Dedicated "My Portfolio" tab showing your gold holdings
@@ -44,7 +43,8 @@
 ### Backend Changes (`server/index.js`)
 - Added `/api/auth/login` endpoint for user authentication
 - Added `/api/auth/verify` endpoint to verify active sessions
-- Implemented simple session management with in-memory store
+- Stores hashed session tokens in `server/data/sessions.json` (or `SESSIONS_FILE`)
+- Added `/api/auth/logout` to revoke the current session
 - Returns authentication token for client-side session management
 
 ### Frontend Components
@@ -52,7 +52,7 @@
 #### **Login Component** (`client/src/components/Login.jsx`)
 - Beautiful gradient login form
 - Email & password validation
-- "Remember me" checkbox
+- Persistent sign-in on this browser until logout
 - Error handling with user feedback
 - Loading states during authentication
 - Helper text with demo credentials
@@ -111,11 +111,10 @@ npm run dev
 3. Enter:
    - Email: `talal@gmail.com`
    - Password: `m12341234`
-4. Optionally check "Remember me"
-5. Click "Sign In"
-6. You'll be taken to your Portfolio dashboard
-7. See your gold holdings and their current values
-8. Prices update automatically every 30 seconds
+4. Click "Sign In"
+5. You'll be taken to your Portfolio dashboard
+6. See your gold holdings and their current values
+7. Prices update automatically every 30 seconds
 
 ### Trying Different Purity Weights
 The portfolio includes three types of gold:
@@ -146,6 +145,8 @@ Value ($) = Troy Ounces × Current Gold Price
   - Body: `{ email, password }`
   - Returns: `{ email, token }`
 - `GET /api/auth/verify` - Verify session
+  - Header: `Authorization: Bearer <token>`
+- `POST /api/auth/logout` - Revoke session
   - Header: `Authorization: Bearer <token>`
 
 ### Existing Endpoints (Still Available)
@@ -179,7 +180,7 @@ server/
 - [x] Login form loads correctly
 - [x] Demo credentials work (talal@gmail.com / m12341234)
 - [x] Invalid credentials show error message
-- [x] "Remember me" persists session
+- [x] Sign-in persists until logout on the same browser
 - [x] Session restored on page reload
 - [x] Portfolio tab shows gold holdings
 - [x] Live gold prices fetch correctly
@@ -200,14 +201,10 @@ server/
 
 ## 🔄 Session Management
 
-Sessions are stored in:
-- **localStorage:** When "Remember me" is checked (persistent across browser restarts)
-- **sessionStorage:** When "Remember me" is NOT checked (cleared on browser close)
-
-Both storage methods include:
-- User email
-- Authentication token
-- Timestamp (for localStorage only)
+The browser stores the email and token in localStorage. The server stores hashed tokens and
+revokes them on logout. The default server file is `server/data/sessions.json`; set `SESSIONS_FILE`
+to change it. Free Render storage is ephemeral, so a server replacement can invalidate sessions.
+There is no automatic session expiration in this demo.
 
 ## 💡 Future Enhancements
 
@@ -236,6 +233,6 @@ For issues or questions about the sign-in feature:
 **Demo Credentials:**
 - 📧 Email: `talal@gmail.com`
 - 🔑 Password: `m12341234`
-- ✅ Remember Me: Optional (for persistent login)
+- ✅ Sign-in remains active on this browser until logout
 
 **Live Gold Price Source:** gold-api.com

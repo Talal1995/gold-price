@@ -4,7 +4,6 @@ import '../styles/Login.css';
 export default function Login({ onLogin, onBack }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -27,18 +26,8 @@ export default function Login({ onLogin, onBack }) {
 
       const data = await response.json();
 
-      if (rememberMe) {
-        localStorage.setItem('user_session', JSON.stringify({
-          email: data.email,
-          token: data.token,
-          timestamp: Date.now(),
-        }));
-      } else {
-        sessionStorage.setItem('user_session', JSON.stringify({
-          email: data.email,
-          token: data.token,
-        }));
-      }
+      localStorage.setItem('user_session', JSON.stringify({ email: data.email, token: data.token }));
+      sessionStorage.removeItem('user_session');
 
       onLogin(data.email, data.token);
     } catch (err) {
@@ -81,16 +70,7 @@ export default function Login({ onLogin, onBack }) {
             />
           </div>
 
-          <div className="form-group checkbox">
-            <input
-              id="remember"
-              type="checkbox"
-              checked={rememberMe}
-              onChange={(e) => setRememberMe(e.target.checked)}
-              disabled={loading}
-            />
-            <label htmlFor="remember">Remember me</label>
-          </div>
+          <p className="login-subtitle">You’ll stay signed in on this device until you log out.</p>
 
           {error && <div className="error-message">{error}</div>}
 

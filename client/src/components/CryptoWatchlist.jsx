@@ -48,7 +48,7 @@ export default function CryptoWatchlist({
   const [categoryData, setCategoryData] = useState(null);
   const [categoryRetry, setCategoryRetry] = useState(0);
   const [favoriteData, setFavoriteData] = useState(null);
-  const { enabled, items, error: favoritesError } = useFavoritesContext();
+  const { enabled, ready: favoritesReady, loading: favoritesLoading, items } = useFavoritesContext();
   const favoriteIds = items.filter((item) => item.type === 'crypto').map((item) => item.id);
   const favoritesKey = JSON.stringify(favoriteIds);
   const categoryRequest = useRef(0);
@@ -162,10 +162,10 @@ export default function CryptoWatchlist({
       : filter === 'favorites' ? savedCoins.map((coin) => favoriteQuotes.get(coin.id) ?? loadedCoins.get(coin.id) ?? coin)
         : coins;
   const waiting = category ? !categoryReady
-    : filter === 'favorites' ? enabled && savedCoins.length > 0 && !favoriteReady
+    : filter === 'favorites' ? favoritesLoading || (enabled && savedCoins.length > 0 && !favoriteReady)
       : loading && !coins.length;
   const sourceError = category ? (categoryReady && !source.length ? categoryData.error : null)
-    : filter === 'favorites' ? favoritesError : (!coins.length && error);
+    : filter === 'favorites' ? null : (!coins.length && error);
   const localMatches = filtering ? source.filter((coin) => matchesWatchlistQuery(coin, query)) : source;
   const remoteReady = searchesRemote && remote.query === trimmed;
   const remoteSearching = searchesRemote && !remoteReady;
@@ -211,6 +211,8 @@ export default function CryptoWatchlist({
         </div>
       ) : filter === 'favorites' && !enabled ? (
         <p className="watchlist__note">Log in to see your favorite coins.</p>
+      ) : filter === 'favorites' && !favoritesReady ? (
+        <p className="watchlist__note">Watchlist unavailable.</p>
       ) : (
       <>
       {filter === 'favorites' && favoriteReady && favoriteData.failed > 0 && (

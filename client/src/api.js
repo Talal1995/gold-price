@@ -45,6 +45,21 @@ export function fetchFavorites(token) {
   return authedJson('/api/favorites', token);
 }
 
+export function verifySession(token) {
+  return authedJson('/api/auth/verify', token);
+}
+
+export async function logoutSession(token) {
+  const response = await fetch('/api/auth/logout', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!response.ok && response.status !== 401) {
+    const data = await response.json().catch(() => null);
+    throw new Error(data?.error || `Logout failed with ${response.status}`);
+  }
+}
+
 export function saveFavorites(token, items) {
   return authedJson('/api/favorites', token, {
     method: 'PUT',

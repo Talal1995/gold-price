@@ -255,6 +255,7 @@
 .watchlist__empty { padding: 22px 8px !important; color: var(--text-muted); font-size: .78rem; text-align: center; white-space: normal !important; }
 .watchlist__note { margin: 14px 0 0; color: var(--text-faint); font-size: .72rem; line-height: 1.5; white-space: normal; }
 .watchlist--error { padding: 14px; color: var(--negative); }
+.favorites-error { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; padding: 12px 14px; color: var(--negative); background: #fff3f2; border: 1px solid #f0cdca; border-radius: 9px; font-size: .82rem; }
 
 .market-chat__error, .error-banner, .error-message { color: var(--negative); background: #fff3f2; border: 1px solid #f0cdca; border-radius: 9px; }
 

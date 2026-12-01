@@ -16,7 +16,7 @@ async function load() {
   try {
     cache = JSON.parse(await fs.readFile(FILE, 'utf8'));
   } catch (err) {
-    if (err.code !== 'ENOENT') console.error('Failed to read favorites file:', err.message);
+    if (err.code !== 'ENOENT') throw err;
     cache = {};
   }
   return cache;
@@ -24,16 +24,6 @@ async function load() {
 
 // Writes are serialized and atomic (temp file + rename) so concurrent saves
 // can't interleave or leave a half-written file behind.
-function persist(data) {
-  writeChain = writeChain.then(async () => {
-    await fs.mkdir(path.dirname(FILE), { recursive: true });
-    const tmp = `${FILE}.tmp`;
-    await fs.writeFile(tmp, JSON.stringify(data, null, 2));
-    await fs.rename(tmp, FILE);
-  });
-  return writeChain;
-}
-
 // Returns a cleaned, de-duplicated list, or null if the payload is invalid.
 export function sanitizeFavorites(items) {
   if (!Array.isArray(items) || items.length > MAX_FAVORITES) return null;
@@ -55,13 +45,21 @@ export function sanitizeFavorites(items) {
 }
 
 export async function getFavorites(email) {
+  await writeChain;
   const data = await load();
   return data[email] || [];
 }
 
 export async function setFavorites(email, items) {
-  const data = await load();
-  data[email] = items;
-  await persist(data);
-  return items;
+  const write = writeChain.then(async () => {
+    const data = { ...await load(), [email]: items };
+    await fs.mkdir(path.dirname(FILE), { recursive: true });
+    const tmp = `${FILE}.tmp`;
+    await fs.writeFile(tmp, JSON.stringify(data, null, 2));
+    await fs.rename(tmp, FILE);
+    cache = data;
+    return items;
+  });
+  writeChain = write.catch(() => {});
+  return write;
 }

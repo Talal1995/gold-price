@@ -22,6 +22,7 @@ import { searchMarkets } from './search.js';
 import { getFavorites, setFavorites, sanitizeFavorites, MAX_FAVORITES } from './favorites.js';
 import { rankMovers, toMover } from './movers.js';
 import { marketStatusFromPeriod } from './marketStatus.js';
+import { createSessionStore } from './sessions.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -36,16 +37,10 @@ const DEMO_USER = {
   password: 'm12341234',
 };
 
-// Simple in-memory session store (in production, use a real database)
-const sessions = new Map();
-
-// Generate a simple token (in production, use JWT or similar)
-function generateToken() {
-  return Math.random().toString(36).substr(2) + Date.now().toString(36);
-}
+const sessions = createSessionStore();
 
 // Authentication endpoints
-app.post('/api/auth/login', (req, res) => {
+app.post('/api/auth/login', async (req, res) => {
   const { email, password } = req.body;
 
   if (!email || !password) {
@@ -56,27 +51,43 @@ app.post('/api/auth/login', (req, res) => {
     return res.status(401).json({ error: 'Invalid email or password' });
   }
 
-  const token = generateToken();
-  sessions.set(token, { email, createdAt: Date.now() });
-
-  res.json({ email, token });
-});
-
-app.get('/api/auth/verify', (req, res) => {
-  const token = req.headers.authorization?.replace('Bearer ', '');
-  if (!token || !sessions.has(token)) {
-    return res.status(401).json({ error: 'Invalid or expired token' });
+  try {
+    const token = await sessions.create(email);
+    res.json({ email, token });
+  } catch (err) {
+    console.error('Failed to create session:', err.message);
+    res.status(500).json({ error: 'Unable to save the sign-in session' });
   }
-  res.json({ valid: true });
 });
 
-function requireAuth(req, res, next) {
-  const token = req.headers.authorization?.replace('Bearer ', '');
-  const session = token && sessions.get(token);
-  if (!session) return res.status(401).json({ error: 'Invalid or expired token' });
-  req.user = session;
-  next();
+async function requireAuth(req, res, next) {
+  const token = req.headers.authorization?.match(/^Bearer (.+)$/)?.[1];
+  if (!token) return res.status(401).json({ error: 'Invalid or expired token' });
+  try {
+    const session = await sessions.get(token);
+    if (!session) return res.status(401).json({ error: 'Invalid or expired token' });
+    req.user = session;
+    req.sessionToken = token;
+    next();
+  } catch (err) {
+    console.error('Failed to read session:', err.message);
+    res.status(500).json({ error: 'Unable to verify the sign-in session' });
+  }
 }
+
+app.get('/api/auth/verify', requireAuth, (req, res) => {
+  res.json({ valid: true, email: req.user.email });
+});
+
+app.post('/api/auth/logout', requireAuth, async (req, res) => {
+  try {
+    await sessions.revoke(req.sessionToken);
+    res.sendStatus(204);
+  } catch (err) {
+    console.error('Failed to revoke session:', err.message);
+    res.status(500).json({ error: 'Unable to revoke the sign-in session' });
+  }
+});
 
 app.get('/api/favorites', requireAuth, async (req, res) => {
   try {
