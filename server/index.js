@@ -194,6 +194,7 @@ app.use(createChatRouter({
     if (!instrument) throw new Error('Unknown instrument');
     return { ...await fetchLivePrice(instrument), type: instrument.type };
   },
+  getMarketContext: () => withCache('assistant:snapshot', 30_000, buildAssistantSnapshot),
 }));
 
 app.get('/api/price/live', async (req, res) => {
@@ -270,22 +271,63 @@ app.get('/api/price/live-batch', async (req, res) => {
 // result is cached briefly to keep polling cheap.
 const MOVERS_TTL_MS = 30_000;
 
+function getStockMovers() {
+  return withCache('movers:stocks', MOVERS_TTL_MS, async () => {
+    const stocks = STOCKS.filter((s) => s.type === 'stock');
+    const settled = await Promise.allSettled(stocks.map((s) => fetchLivePrice(s)));
+    const quotes = settled.filter((r) => r.status === 'fulfilled').map((r) => r.value);
+    if (quotes.length === 0) throw new Error('No stock quotes available');
+    const { gainers, losers } = rankMovers(quotes);
+    return {
+      gainers: gainers.map((q) => toMover(q, 'stock')),
+      losers: losers.map((q) => toMover(q, 'stock')),
+    };
+  });
+}
+
+// Compact cross-asset snapshot handed to the market assistant, built only from
+// already-cached dashboard data. Missing pieces are omitted rather than failing.
+async function buildAssistantSnapshot() {
+  const value = (r) => (r.status === 'fulfilled' ? r.value : null);
+  const pct = (n) => (Number.isFinite(n) ? Math.round(n * 100) / 100 : null);
+  const brief = (q) => ({ asset: q.label, symbol: q.symbolLabel, price: q.price, changePercent: pct(q.changePercent) });
+  const [summaryR, stocksR, cryptoR] = await Promise.allSettled([
+    withCache('market:summary', SUMMARY_TTL_MS, buildMarketSummary),
+    getStockMovers(),
+    getCryptoWatchlist(),
+  ]);
+  const summary = value(summaryR);
+  const stocks = value(stocksR);
+  const coins = value(cryptoR);
+  const cryptoMovers = coins ? rankMovers(coins) : null;
+  const snapshot = {
+    asOf: new Date().toISOString(),
+    usEquitySession: summary?.market?.label ?? null,
+    metals: summary?.metals.map((m) => ({ ...brief(m), changeBasis: 'spot price; day change from futures vs previous close' })) ?? null,
+    usd: summary?.usd.map(brief) ?? null,
+    crypto: coins
+      ? {
+          changeBasis: '24h',
+          majors: coins.filter((c) => ['bitcoin', 'ethereum'].includes(c.id)).map(brief),
+          topGainers: cryptoMovers.gainers.map(brief),
+          topLosers: cryptoMovers.losers.map(brief),
+        }
+      : null,
+    stocks: stocks
+      ? { changeBasis: 'vs previous close', topGainers: stocks.gainers.map(brief), topLosers: stocks.losers.map(brief) }
+      : null,
+  };
+  if (!snapshot.metals && !snapshot.usd && !snapshot.crypto && !snapshot.stocks) {
+    throw new Error('No market data available for the snapshot');
+  }
+  return snapshot;
+}
+
 app.get('/api/movers', async (req, res) => {
   const { type } = req.query;
   try {
     if (type === 'stocks') {
-      const movers = await withCache('movers:stocks', MOVERS_TTL_MS, async () => {
-        const stocks = STOCKS.filter((s) => s.type === 'stock');
-        const settled = await Promise.allSettled(stocks.map((s) => fetchLivePrice(s)));
-        const quotes = settled.filter((r) => r.status === 'fulfilled').map((r) => r.value);
-        if (quotes.length === 0) throw new Error('No stock quotes available');
-        const { gainers, losers } = rankMovers(quotes);
-        return {
-          gainers: gainers.map((q) => toMover(q, 'stock')),
-          losers: losers.map((q) => toMover(q, 'stock')),
-        };
-      });
-      return res.json(movers);
+      return res.json(await getStockMovers());
     }
     if (type === 'crypto') {
       const { gainers, losers } = rankMovers(await getCryptoWatchlist());

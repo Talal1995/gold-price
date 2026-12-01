@@ -240,15 +240,6 @@
 .watchlist__note { margin: 14px 0 0; color: var(--text-faint); font-size: .72rem; line-height: 1.5; white-space: normal; }
 .watchlist--error { padding: 14px; color: var(--negative); }
 
-.market-chat { margin-top: 20px; }
-.market-chat__toggle { display: inline-flex; align-items: center; gap: 9px; padding: 11px 16px; color: #fff; background: var(--ink); border: 0; border-radius: 10px; cursor: pointer; font-size: .82rem; font-weight: 750; box-shadow: 0 5px 14px rgba(18,32,46,.18); transition: .18s ease; }
-.market-chat__toggle:hover { background: #264653; transform: translateY(-1px); }
-.market-chat__panel { margin-top: 12px; padding: 17px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 8px 22px rgba(25,37,48,.06); }
-.market-chat__messages { display: grid; gap: 10px; max-height: 330px; overflow-y: auto; }
-.market-chat__message { max-width: 86%; padding: 10px 12px; border-radius: 11px; font-size: .84rem; line-height: 1.5; }
-.market-chat__message--user { justify-self: end; color: #fff; background: var(--ink); }
-.market-chat__message--assistant { justify-self: start; background: var(--canvas-soft); }
-.market-chat__quote { color: var(--accent-strong); font-variant-numeric: tabular-nums; font-weight: 750; }
 .market-chat__error, .error-banner, .error-message { color: var(--negative); background: #fff3f2; border: 1px solid #f0cdca; border-radius: 9px; }
 
 .login-container { display: grid; min-height: 70svh; place-items: center; }

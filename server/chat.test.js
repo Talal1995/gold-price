@@ -89,6 +89,34 @@ test('allows general questions without looking up an asset', async () => {
   });
 });
 
+test('adds the market snapshot when available and tolerates its failure', async () => {
+  const bodies = [];
+  const request = async (_url, options) => {
+    bodies.push(JSON.parse(options.body));
+    return { ok: true, json: async () => ({ choices: [{ message: { content: 'Gold is up.' } }] }) };
+  };
+  const general = { assetType: 'general', assetId: '', messages: [{ role: 'user', content: 'Why is gold down today?' }] };
+  await withServer({
+    apiKey: 'test-key',
+    getQuote: () => { throw new Error('unexpected quote lookup'); },
+    getMarketContext: async () => ({ metals: [{ asset: 'Gold', changePercent: 0.42 }] }),
+    request,
+  }, async (post) => {
+    assert.equal((await post(general)).status, 200);
+  });
+  await withServer({
+    apiKey: 'test-key',
+    getQuote: () => { throw new Error('unexpected quote lookup'); },
+    getMarketContext: async () => { throw new Error('upstream down'); },
+    request,
+  }, async (post) => {
+    assert.equal((await post(general)).status, 200);
+  });
+  assert.match(bodies[0].messages[1].content, /Market snapshot.*"changePercent":0.42/);
+  assert.deepEqual(bodies[0].messages[2], general.messages[0]);
+  assert.equal(bodies[1].messages.length, 2);
+});
+
 test('reports missing quotes and provider rate limits', async () => {
   await withServer({ apiKey: 'test-key', getQuote: async () => ({ price: null }) }, async (post) => {
     assert.equal((await post(question)).status, 502);

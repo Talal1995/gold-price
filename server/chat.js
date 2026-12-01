@@ -1,11 +1,11 @@
 import express from 'express';
 import fetch from 'node-fetch';
 
-const SYSTEM_PROMPT = `You are a helpful general-purpose assistant. Answer the user's actual question directly and naturally, including greetings and questions unrelated to markets. Use the supplied quote, if any, as the only current market data; do not claim access to current news, historical prices, or other live data. For questions about future prices, do not refuse solely because the future is uncertain: offer illustrative numerical scenarios when useful, explain the assumptions and calculations, and clearly state that they are hypothetical, not validated forecasts. Do not invent analyst forecasts, probabilities, sources, or facts. Do not present personalized investment advice as certain. Keep answers concise and adapt the level of detail to the question.`;
+const SYSTEM_PROMPT = `You are a helpful general-purpose assistant. Answer the user's actual question directly and naturally, including greetings and questions unrelated to markets. Use the supplied quote and market snapshot, if any, as the only current market data; do not claim access to current news, historical prices, or other live data. The snapshot shows how much assets moved, not why: when asked why something moved, state the actual move from the snapshot (correcting the question if it has the direction wrong) and describe commonly cited drivers as possibilities, not confirmed causes. For questions about future prices, do not refuse solely because the future is uncertain: offer illustrative numerical scenarios when useful, explain the assumptions and calculations, and clearly state that they are hypothetical, not validated forecasts. Do not invent analyst forecasts, probabilities, sources, or facts. Do not present personalized investment advice as certain. Keep answers concise and adapt the level of detail to the question.`;
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS_PER_WINDOW = 20;
 
-export function createChatRouter({ getQuote, apiKey = process.env.GROQ_API_KEY, request = fetch }) {
+export function createChatRouter({ getQuote, getMarketContext, apiKey = process.env.GROQ_API_KEY, request = fetch }) {
   const router = express.Router();
   let windowStart = 0;
   let requests = 0;
@@ -56,6 +56,17 @@ export function createChatRouter({ getQuote, apiKey = process.env.GROQ_API_KEY, 
         };
       }
 
+      // Broad context for cross-asset questions; optional, so an upstream
+      // failure here degrades the answer rather than failing the request.
+      let snapshot = null;
+      if (getMarketContext) {
+        try {
+          snapshot = await getMarketContext();
+        } catch (err) {
+          console.error('Market snapshot unavailable for assistant:', err.message);
+        }
+      }
+
       const response = await request('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
         headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
@@ -66,6 +77,7 @@ export function createChatRouter({ getQuote, apiKey = process.env.GROQ_API_KEY, 
           messages: [
             { role: 'system', content: SYSTEM_PROMPT },
             ...(marketContext ? [{ role: 'system', content: `Selected asset quote (not a forecast): ${JSON.stringify(marketContext)}` }] : []),
+            ...(snapshot ? [{ role: 'system', content: `Market snapshot (cached up to about a minute; not a forecast): ${JSON.stringify(snapshot)}` }] : []),
             ...messages,
           ],
           max_completion_tokens: 1024,
