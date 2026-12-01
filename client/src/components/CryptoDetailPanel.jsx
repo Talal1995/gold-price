@@ -8,7 +8,8 @@ import PriceChart from './PriceChart';
 // the parent CryptoPage already polls /api/crypto/list once for the whole
 // watchlist (which includes live price/change per coin), so we just reuse
 // that data here to avoid doubling up on CoinGecko's free-tier rate limit.
-export default function CryptoDetailPanel({ coin, defaultRange = '1d', onRefresh }) {
+export default function CryptoDetailPanel({ coinId: coinIdProp, coin, defaultRange = '1d', onRefresh }) {
+  const coinId = coinIdProp ?? coin?.id ?? null;
   const [range, setRange] = useState(defaultRange);
   const [refreshNonce, setRefreshNonce] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
@@ -17,19 +18,19 @@ export default function CryptoDetailPanel({ coin, defaultRange = '1d', onRefresh
   const [historyError, setHistoryError] = useState(null);
   const [candlesResponse, setCandlesResponse] = useState({ key: null, candles: [], error: null });
   const [chartType, setChartType] = useState('line');
-  const candlesKey = `${coin?.id || ''}:${range}`;
+  const candlesKey = `${coinId || ''}:${range}`;
   const candlesReady = candlesResponse.key === candlesKey;
   const candles = candlesReady ? candlesResponse.candles : [];
-  const candlesLoading = chartType === 'candles' && Boolean(coin?.id) && !candlesReady;
+  const candlesLoading = chartType === 'candles' && Boolean(coinId) && !candlesReady;
   const candlesError = candlesReady ? candlesResponse.error : null;
 
   useEffect(() => {
-    if (!coin?.id) return undefined;
+    if (!coinId) return undefined;
     let cancelled = false;
     setHistoryLoading(true);
     setHistoryError(null);
 
-    fetchCryptoHistory(coin.id, range)
+    fetchCryptoHistory(coinId, range)
       .then((data) => {
         if (cancelled) return;
         setHistory({ points: data.points || [], currency: data.currency || 'USD', source: data.source || null });
@@ -45,14 +46,14 @@ export default function CryptoDetailPanel({ coin, defaultRange = '1d', onRefresh
     return () => {
       cancelled = true;
     };
-  }, [coin?.id, range, refreshNonce]);
+  }, [coinId, range, refreshNonce]);
 
   useEffect(() => {
-    if (chartType !== 'candles' || !coin?.id || candlesResponse.key === candlesKey) return undefined;
+    if (chartType !== 'candles' || !coinId || candlesResponse.key === candlesKey) return undefined;
 
     let cancelled = false;
 
-    fetchCryptoCandles(coin.id, range)
+    fetchCryptoCandles(coinId, range)
       .then((data) => {
         if (!cancelled) {
           setCandlesResponse({ key: candlesKey, candles: data.candles || [], error: null });
@@ -65,9 +66,9 @@ export default function CryptoDetailPanel({ coin, defaultRange = '1d', onRefresh
     return () => {
       cancelled = true;
     };
-  }, [coin?.id, range, chartType, candlesKey, candlesResponse.key]);
+  }, [coinId, range, chartType, candlesKey, candlesResponse.key]);
 
-  if (!coin) return null;
+  if (!coinId) return null;
 
   const handleRefresh = onRefresh
     ? async () => {
@@ -85,7 +86,7 @@ export default function CryptoDetailPanel({ coin, defaultRange = '1d', onRefresh
 
   return (
     <section className="chart-card">
-      <PriceTicker data={coin} previousPrice={null} loading={false} error={null} onRefresh={handleRefresh} refreshing={refreshing} />
+      <PriceTicker data={coin} previousPrice={null} loading={!coin} error={null} onRefresh={handleRefresh} refreshing={refreshing} />
       <RangeSelector selected={range} onSelect={setRange} disabled={historyLoading} />
       <PriceChart
         points={history.points}
@@ -99,7 +100,8 @@ export default function CryptoDetailPanel({ coin, defaultRange = '1d', onRefresh
         chartType={chartType}
         onChartTypeChange={setChartType}
         historySource={history.source}
-        spot={{ label: 'Last price', value: coin.price, source: coin.source }}
+        spot={coin && { label: 'Last price', value: coin.price, source: coin.source }}
+        subject={coin?.symbolLabel}
       />
     </section>
   );

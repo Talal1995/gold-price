@@ -21,7 +21,7 @@ function RefreshButton({ onRefresh, refreshing }) {
   );
 }
 
-export default function PriceTicker({ data, previousPrice, loading, error, metalChange, metalChangeError, showMetalChange, onRefresh, refreshing = false }) {
+export default function PriceTicker({ data, previousPrice, loading, error, metalChange, metalChangeError, showMetalChange, onRefresh, refreshing = false, placeholder = null }) {
   // Ticks so the stale badge appears even when polling keeps returning the same old timestamp.
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -39,7 +39,18 @@ export default function PriceTicker({ data, previousPrice, loading, error, metal
   }
 
   if (loading && !data) {
-    return <div className="price-ticker price-ticker--loading">Loading live price…</div>;
+    return (
+      <div className="price-ticker price-ticker--loading" aria-busy="true">
+        <div className="price-ticker__label">
+          {placeholder?.label
+            ? `${placeholder.label}${placeholder.symbolLabel ? ` (${placeholder.symbolLabel})` : ''}`
+            : <span className="skeleton-bar" style={{ width: '40%' }} />}
+        </div>
+        <span className="skeleton-bar skeleton-bar--value" />
+        <span className="skeleton-bar" style={{ width: '28%' }} />
+        <span className="visually-hidden">Loading live price…</span>
+      </div>
+    );
   }
 
   if (!data) return null;

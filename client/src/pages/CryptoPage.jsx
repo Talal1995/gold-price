@@ -22,6 +22,7 @@ export default function CryptoPage() {
   // Live quote for a selected coin that isn't on page 1 (e.g. picked from
   // Top movers or deep in the list), so its price keeps updating too.
   const [selectedQuote, setSelectedQuote] = useState(null);
+  const [selectedPreview, setSelectedPreview] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [hasMore, setHasMore] = useState(false);
@@ -93,15 +94,20 @@ export default function CryptoPage() {
     selectedIdRef.current = selectedId;
   }, [selectedId]);
 
-  const handleSelect = useCallback((id) => {
+  const handleSelect = useCallback((id, preview = null) => {
     selectedIdRef.current = id;
     setSelectedId(id);
     setSelectedQuote(null);
+    setSelectedPreview(preview?.id === id ? preview : null);
     refreshSelected(id);
   }, [refreshSelected]);
 
+  // The preview (the row/chip that was clicked) keeps the panel populated for
+  // coins outside the loaded list until their live quote arrives.
   const selectedCoin =
-    (selectedQuote?.id === selectedId ? selectedQuote : null) ?? coins.find((c) => c.id === selectedId);
+    (selectedQuote?.id === selectedId ? selectedQuote : null) ??
+    coins.find((c) => c.id === selectedId) ??
+    (selectedPreview?.id === selectedId ? selectedPreview : null);
 
   return (
     <>
@@ -127,7 +133,7 @@ export default function CryptoPage() {
       </aside>
       {selectedId && (
         <div className="stocks-layout__chart">
-          <CryptoDetailPanel coin={selectedCoin} defaultRange="1d" onRefresh={poll} />
+          <CryptoDetailPanel coinId={selectedId} coin={selectedCoin} defaultRange="1d" onRefresh={poll} />
         </div>
       )}
     </div>

@@ -13,6 +13,7 @@ import {
   useYAxisScale,
 } from 'recharts';
 import { formatCurrency, formatTimestamp } from '../utils/format';
+import ChartSkeleton from './ChartSkeleton';
 
 const REFERENCE_STYLES = {
   spot: { stroke: '#b8892b', strokeDasharray: '7 4' },
@@ -164,6 +165,7 @@ export default function PriceChart({
   historySource = null,
   spot = null,
   previousClose = null,
+  subject = null,
 }) {
   const gradientId = `price-gradient-${useId().replaceAll(':', '')}`;
   const references = [
@@ -171,17 +173,24 @@ export default function PriceChart({
     previousClose && PREVIOUS_CLOSE_RANGES.has(range) && { key: 'previousClose', ...previousClose },
   ].filter((ref) => ref && Number.isFinite(ref.value));
   const chartData = chartType === 'candles' ? candles : points;
+  if (!error && (loading || (chartType === 'candles' && candlesLoading))) {
+    return (
+      <>
+        <ChartTypeToggle chartType={chartType} onChartTypeChange={onChartTypeChange} />
+        <ChartSkeleton range={range} subject={subject} chartType={chartType} />
+      </>
+    );
+  }
+
   const status = error
     ? `Unable to load chart data. ${error}`
-    : loading || (chartType === 'candles' && candlesLoading)
-      ? 'Loading chart…'
-      : chartType === 'candles' && candlesError
-        ? `Unable to load candlestick data. ${candlesError}`
-        : !chartData?.length
-          ? chartType === 'candles'
-            ? 'No candlestick data available for this range.'
-            : 'No chart data available for this range.'
-          : null;
+    : chartType === 'candles' && candlesError
+      ? `Unable to load candlestick data. ${candlesError}`
+      : !chartData?.length
+        ? chartType === 'candles'
+          ? 'No candlestick data available for this range.'
+          : 'No chart data available for this range.'
+        : null;
 
   if (status) {
     return (

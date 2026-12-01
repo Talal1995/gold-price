@@ -131,8 +131,8 @@ export default function CryptoWatchlist({
                 <tr
                   key={coin.id}
                   className={`watchlist__row${coin.id === selectedId ? ' selected' : ''}`}
-                  onClick={() => onSelect(coin.id)}
-                  onKeyDown={(e) => handleRowKeyDown(e, () => onSelect(coin.id))}
+                  onClick={() => onSelect(coin.id, coin)}
+                  onKeyDown={(e) => handleRowKeyDown(e, () => onSelect(coin.id, coin))}
                   tabIndex={0}
                   aria-current={coin.id === selectedId ? 'true' : undefined}
                 >

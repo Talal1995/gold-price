@@ -50,7 +50,7 @@ export default function TopMovers({ type, selectedId, onSelect }) {
             key={m.id}
             type="button"
             className={`movers__chip movers__chip--${direction}${m.id === selectedId ? ' is-selected' : ''}`}
-            onClick={() => onSelect(m.id)}
+            onClick={() => onSelect(m.id, m)}
             title={`${m.label} · ${formatCurrency(m.price, m.currency)}`}
           >
             <span className="movers__symbol">{m.symbolLabel}</span>

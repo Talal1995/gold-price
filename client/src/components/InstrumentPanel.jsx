@@ -18,6 +18,7 @@ export default function InstrumentPanel({
   defaultRange = '1d',
   showMetalChange = false,
   favoriteItem,
+  placeholder = null,
   fetchLiveFn = fetchLivePrice,
   fetchHistoryFn = fetchPriceHistory,
 }) {
@@ -157,6 +158,7 @@ export default function InstrumentPanel({
         showMetalChange={showMetalChange}
         onRefresh={handleRefresh}
         refreshing={refreshing}
+        placeholder={placeholder}
       />
       <RangeSelector selected={range} onSelect={setRange} disabled={historyLoading} />
       <PriceChart
@@ -171,6 +173,7 @@ export default function InstrumentPanel({
         historySource={history.source}
         spot={spot}
         previousClose={previousClose}
+        subject={liveData?.symbolLabel ?? placeholder?.symbolLabel ?? title}
       />
     </section>
   );

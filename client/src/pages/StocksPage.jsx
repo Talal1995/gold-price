@@ -44,7 +44,11 @@ export default function StocksPage() {
       </aside>
       {selectedId && (
         <div className="stocks-layout__chart">
-          <InstrumentPanel instrumentId={selectedId} defaultRange="1d" />
+          <InstrumentPanel
+            instrumentId={selectedId}
+            defaultRange="1d"
+            placeholder={instruments.find((i) => i.id === selectedId)}
+          />
         </div>
       )}
     </div>
