@@ -1,13 +1,13 @@
 // Ordered list of selectable chart timeframes, matching the server's
 // supported `range` values in server/index.js (RANGE_CONFIG).
 export const TIME_RANGES = [
-  { key: '1h', label: '1H' },
-  { key: '1d', label: '1D' },
-  { key: '1w', label: '1W' },
-  { key: '1m', label: '1M' },
-  { key: '6m', label: '6M' },
-  { key: '1y', label: '1Y' },
-  { key: '5y', label: '5Y' },
+  { key: '1h', label: '1H', description: '1 hour' },
+  { key: '1d', label: '1D', description: '1 day' },
+  { key: '1w', label: '1W', description: '1 week' },
+  { key: '1m', label: '1M', description: '1 month' },
+  { key: '6m', label: '6M', description: '6 months' },
+  { key: '1y', label: '1Y', description: '1 year' },
+  { key: '5y', label: '5Y', description: '5 years' },
 ];
 
 async function getJson(url, options) {
@@ -81,8 +81,10 @@ export function fetchCryptoList() {
   return getJson('/api/crypto/list');
 }
 
-export function fetchCryptoMarkets(page) {
-  return getJson(`/api/crypto/markets?page=${encodeURIComponent(page)}`);
+export function fetchCryptoMarkets(page, category = '') {
+  const params = new URLSearchParams({ page });
+  if (category) params.set('category', category);
+  return getJson(`/api/crypto/markets?${params}`);
 }
 
 export function searchCryptoMarkets(query, { signal } = {}) {
@@ -91,6 +93,10 @@ export function searchCryptoMarkets(query, { signal } = {}) {
 
 export function fetchCryptoLive(id) {
   return getJson(`/api/crypto/live?id=${encodeURIComponent(id)}`);
+}
+
+export function fetchCryptoQuotes(ids) {
+  return getJson(`/api/crypto/quotes?ids=${encodeURIComponent(ids.join(','))}`);
 }
 
 export function fetchCryptoHistory(id, range) {

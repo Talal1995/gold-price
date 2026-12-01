@@ -9,7 +9,9 @@ import {
   getCryptoWatchlist,
   getCryptoMarketsPage,
   MARKETS_MAX_PAGE,
+  MARKET_CATEGORIES,
   getCryptoLive,
+  getCryptoQuotes,
   getCryptoHistory,
   getCryptoCandles,
   searchCryptoMarkets,
@@ -513,12 +515,29 @@ app.get('/api/crypto/markets', async (req, res) => {
   if (!Number.isInteger(page) || page < 1 || page > MARKETS_MAX_PAGE) {
     return res.status(400).json({ error: `Provide ?page=1..${MARKETS_MAX_PAGE}` });
   }
+  const category = req.query.category ?? '';
+  if (typeof category !== 'string' || (category && !MARKET_CATEGORIES.includes(category))) {
+    return res.status(400).json({ error: 'Invalid crypto category' });
+  }
 
   try {
-    res.json(await getCryptoMarketsPage(page));
+    res.json(await getCryptoMarketsPage(page, category));
   } catch (err) {
     console.error(`Failed to fetch crypto markets page ${page}:`, err.message);
     res.status(err.status || 502).json({ error: `Failed to fetch coins: ${err.message}` });
+  }
+});
+
+app.get('/api/crypto/quotes', async (req, res) => {
+  const ids = typeof req.query.ids === 'string' ? req.query.ids.split(',') : [];
+  if (!ids.length || ids.length > MAX_FAVORITES || ids.some((id) => !id || id.length > 120)) {
+    return res.status(400).json({ error: `Provide 1 to ${MAX_FAVORITES} coin ids` });
+  }
+  try {
+    res.json(await getCryptoQuotes(ids));
+  } catch (err) {
+    console.error('Failed to fetch crypto quotes:', err.message);
+    res.status(err.status || 502).json({ error: `Failed to fetch crypto quotes: ${err.message}` });
   }
 });
 

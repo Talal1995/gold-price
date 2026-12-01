@@ -146,16 +146,29 @@ export function getCryptoWatchlist() {
 }
 
 export const MARKETS_PER_PAGE = 100;
+export const MARKET_CATEGORIES = ['stablecoins', 'decentralized-finance-defi', 'layer-1'];
 // CoinGecko lists ~17k coins; 250 pages of 100 is a generous ceiling.
 export const MARKETS_MAX_PAGE = 250;
 
 // One page of every CoinGecko-listed coin, ordered by market cap. Used for
 // the scrollable "all coins" list; each page is fetched only when scrolled to.
-export function getCryptoMarketsPage(page) {
+export function cryptoMarketsQuery(page, category = '') {
+  if (category && !MARKET_CATEGORIES.includes(category)) {
+    const err = new Error('Invalid crypto category');
+    err.status = 400;
+    throw err;
+  }
+  const params = new URLSearchParams({ order: 'market_cap_desc', per_page: MARKETS_PER_PAGE, page });
+  if (category) params.set('category', category);
+  return params.toString();
+}
+
+export function getCryptoMarketsPage(page, category = '') {
+  const query = cryptoMarketsQuery(page, category);
   // Deeper pages change less and are costlier to refetch under the free rate limit.
   const ttl = page === 1 ? LIST_TTL_MS : DEEP_PAGE_TTL_MS;
-  return withCache(`crypto:markets:${page}`, ttl, async () => {
-    const data = await fetchMarkets(`order=market_cap_desc&per_page=${MARKETS_PER_PAGE}&page=${page}`);
+  return withCache(`crypto:markets:${category}:${page}`, ttl, async () => {
+    const data = await fetchMarkets(query);
     return {
       page,
       coins: data.map(mapMarketEntry),
@@ -173,6 +186,15 @@ export function getCryptoLive(id) {
       throw err;
     }
     return mapMarketEntry(entry);
+  });
+}
+
+export function getCryptoQuotes(ids) {
+  const sorted = [...new Set(ids)].sort();
+  return withCache(`crypto:quotes:${JSON.stringify(sorted)}`, LIST_TTL_MS, async () => {
+    const params = new URLSearchParams({ ids: sorted.join(',') });
+    const data = await fetchMarkets(params.toString());
+    return data.map(mapMarketEntry);
   });
 }
 

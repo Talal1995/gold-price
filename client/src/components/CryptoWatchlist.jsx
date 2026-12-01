@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { searchCryptoMarkets } from '../api';
+import { fetchCryptoMarkets, fetchCryptoQuotes, searchCryptoMarkets } from '../api';
+import { useFavoritesContext } from '../context/FavoritesContext';
 import { formatCurrency } from '../utils/format';
 import { handleRowKeyDown, matchesWatchlistQuery } from '../utils/watchlistFilter';
 import ChangePill from './ChangePill';
@@ -8,6 +9,15 @@ import WatchlistFilter from './WatchlistFilter';
 
 const REMOTE_MIN_CHARS = 2;
 const REMOTE_DEBOUNCE_MS = 350;
+const FILTERS = [
+  ['all', 'All coins'],
+  ['top', 'Top 20'],
+  ['stablecoins', 'Stablecoins'],
+  ['decentralized-finance-defi', 'DeFi'],
+  ['layer-1', 'Layer 1'],
+  ['favorites', 'Favorites'],
+];
+const CATEGORIES = new Set(['stablecoins', 'decentralized-finance-defi', 'layer-1']);
 
 // Search can surface micro-caps ranked in the tens of thousands; keep the
 // rank badge narrow so the table never overflows the card.
@@ -34,10 +44,81 @@ export default function CryptoWatchlist({
   const scrollRef = useRef(null);
   const sentinelRef = useRef(null);
   const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState('all');
+  const [categoryData, setCategoryData] = useState(null);
+  const [categoryRetry, setCategoryRetry] = useState(0);
+  const [favoriteData, setFavoriteData] = useState(null);
+  const { enabled, items, error: favoritesError } = useFavoritesContext();
+  const favoriteIds = items.filter((item) => item.type === 'crypto').map((item) => item.id);
+  const favoritesKey = JSON.stringify(favoriteIds);
+  const categoryRequest = useRef(0);
+  const categoryLoading = useRef(false);
   const [remote, setRemote] = useState({ query: '', coins: [], error: null });
   const trimmed = query.trim();
   const filtering = trimmed !== '';
-  const searchesRemote = trimmed.length >= REMOTE_MIN_CHARS;
+  const searchesRemote = filter === 'all' && trimmed.length >= REMOTE_MIN_CHARS;
+
+  useEffect(() => {
+    const request = ++categoryRequest.current;
+    categoryLoading.current = false;
+    if (!CATEGORIES.has(filter)) return undefined;
+    categoryLoading.current = true;
+    fetchCryptoMarkets(1, filter)
+      .then((data) => {
+        if (categoryRequest.current === request) {
+          setCategoryData({ filter, ...data, loadingMore: false, error: null });
+        }
+      })
+      .catch((err) => {
+        if (categoryRequest.current === request) {
+          setCategoryData({ filter, coins: [], hasMore: false, error: err.message });
+        }
+      })
+      .finally(() => {
+        if (categoryRequest.current === request) categoryLoading.current = false;
+      });
+    return () => { categoryRequest.current += 1; };
+  }, [filter, categoryRetry]);
+
+  useEffect(() => {
+    if (filter !== 'favorites' || !enabled) return undefined;
+    const ids = JSON.parse(favoritesKey);
+    if (!ids.length) return undefined;
+    let active = true;
+    const load = () => fetchCryptoQuotes(ids)
+      .then((quotes) => {
+        if (active) setFavoriteData({ key: favoritesKey, quotes, failed: quotes.length < ids.length });
+      })
+      .catch(() => {
+        if (active) setFavoriteData((previous) => ({
+          key: favoritesKey, quotes: previous?.key === favoritesKey ? previous.quotes : [], failed: true,
+        }));
+      });
+    load();
+    const interval = setInterval(load, 30000);
+    return () => { active = false; clearInterval(interval); };
+  }, [filter, enabled, favoritesKey]);
+
+  const loadCategoryMore = async () => {
+    if (!categoryData || categoryData.filter !== filter || categoryLoading.current) return;
+    const request = categoryRequest.current;
+    categoryLoading.current = true;
+    setCategoryData((current) => ({ ...current, loadingMore: true, error: null }));
+    try {
+      const data = await fetchCryptoMarkets(categoryData.page + 1, filter);
+      if (categoryRequest.current !== request) return;
+      setCategoryData((current) => {
+        const ids = new Set(current.coins.map((coin) => coin.id));
+        return { ...data, filter, coins: [...current.coins, ...data.coins.filter((coin) => !ids.has(coin.id))], loadingMore: false, error: null };
+      });
+    } catch (err) {
+      if (categoryRequest.current === request) {
+        setCategoryData((current) => ({ ...current, loadingMore: false, error: err.message }));
+      }
+    } finally {
+      if (categoryRequest.current === request) categoryLoading.current = false;
+    }
+  };
 
   // The filter only sees loaded pages, so also ask CoinGecko (debounced) to
   // find coins ranked beyond them.
@@ -59,7 +140,7 @@ export default function CryptoWatchlist({
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
-    if (!sentinel || !hasMore || !onLoadMore || loadMoreError || filtering) return undefined;
+    if (!sentinel || filter !== 'all' || !hasMore || !onLoadMore || loadMoreError || filtering) return undefined;
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) onLoadMore();
@@ -68,17 +149,24 @@ export default function CryptoWatchlist({
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [hasMore, onLoadMore, loadMoreError, coins.length, filtering]);
+  }, [filter, hasMore, onLoadMore, loadMoreError, coins.length, filtering]);
 
-  if (error && !coins.length) {
-    return <div className="watchlist watchlist--error">Unable to load coins. {error}</div>;
-  }
-
-  if (loading && !coins.length) {
-    return <div className="chart-status">Loading coins…</div>;
-  }
-
-  const localMatches = filtering ? coins.filter((coin) => matchesWatchlistQuery(coin, query)) : coins;
+  const category = CATEGORIES.has(filter);
+  const categoryReady = categoryData?.filter === filter;
+  const favoriteReady = favoriteData?.key === favoritesKey;
+  const savedCoins = items.filter((item) => item.type === 'crypto');
+  const favoriteQuotes = new Map((favoriteReady ? favoriteData.quotes : []).map((coin) => [coin.id, coin]));
+  const loadedCoins = new Map(coins.map((coin) => [coin.id, coin]));
+  const source = category ? (categoryReady ? categoryData.coins : [])
+    : filter === 'top' ? coins.filter((coin) => coin.marketCapRank != null && coin.marketCapRank <= 20)
+      : filter === 'favorites' ? savedCoins.map((coin) => favoriteQuotes.get(coin.id) ?? loadedCoins.get(coin.id) ?? coin)
+        : coins;
+  const waiting = category ? !categoryReady
+    : filter === 'favorites' ? enabled && savedCoins.length > 0 && !favoriteReady
+      : loading && !coins.length;
+  const sourceError = category ? (categoryReady && !source.length ? categoryData.error : null)
+    : filter === 'favorites' ? favoritesError : (!coins.length && error);
+  const localMatches = filtering ? source.filter((coin) => matchesWatchlistQuery(coin, query)) : source;
   const remoteReady = searchesRemote && remote.query === trimmed;
   const remoteSearching = searchesRemote && !remoteReady;
   const localIds = new Set(localMatches.map((c) => c.id));
@@ -87,20 +175,47 @@ export default function CryptoWatchlist({
 
   let filterNote = null;
   if (remoteSearching) filterNote = 'Searching all CoinGecko coins…';
-  else if (!searchesRemote) filterNote = 'Type 2+ characters to search all coins.';
+  else if (filter === 'all' && !searchesRemote) filterNote = 'Type 2+ characters to search all coins.';
+  else if (category) filterNote = 'Searching loaded category coins. Load more to search further.';
   else if (remoteExtras.length) {
     filterNote = `Includes ${remoteExtras.length} match${remoteExtras.length === 1 ? '' : 'es'} beyond the loaded list.`;
   } else if (remote.error && visible.length) filterNote = 'Showing loaded coins only. Searching all coins failed.';
 
   return (
     <>
+      <div className="crypto-filters" role="group" aria-label="Filter cryptocurrencies">
+        {FILTERS.map(([key, label]) => (
+          <button key={key} type="button" className={`crypto-filters__button${filter === key ? ' active' : ''}`}
+            aria-pressed={filter === key} onClick={() => setFilter(key)}>{label}</button>
+        ))}
+      </div>
       <WatchlistFilter
         value={query}
         onChange={setQuery}
-        placeholder="Filter or search all coins"
+        placeholder={filter === 'all' ? 'Filter or search all coins' : 'Filter shown coins'}
         shown={visible.length}
-        total={remoteExtras.length ? null : coins.length}
+        total={remoteExtras.length ? null : source.length}
       />
+      {waiting ? (
+        <div className="watchlist-skeleton" role="status" aria-label="Loading coins">
+          {[0, 1, 2, 3, 4, 5, 6].map((row) => (
+            <div className="watchlist-skeleton__row" key={row} aria-hidden="true">
+              <span className="skeleton-bar" /><span className="skeleton-bar" /><span className="skeleton-bar" /><span className="skeleton-bar" />
+            </div>
+          ))}
+          <span className="visually-hidden">Loading coins…</span>
+        </div>
+      ) : sourceError ? (
+        <div className="watchlist watchlist--error">Unable to load coins. {sourceError}
+          {category && <button type="button" className="watchlist__retry" onClick={() => { setCategoryData(null); setCategoryRetry((n) => n + 1); }}>Retry</button>}
+        </div>
+      ) : filter === 'favorites' && !enabled ? (
+        <p className="watchlist__note">Log in to see your favorite coins.</p>
+      ) : (
+      <>
+      {filter === 'favorites' && favoriteReady && favoriteData.failed > 0 && (
+        <p className="watchlist__note" role="status">Some favorite quotes could not be refreshed. Showing available data; retrying automatically.</p>
+      )}
       <div className="watchlist-scroll watchlist-scroll--tall" ref={scrollRef}>
         <table className="watchlist watchlist--ranked">
           <thead>
@@ -118,7 +233,8 @@ export default function CryptoWatchlist({
                 <td colSpan={5} className="watchlist__empty">
                   {remoteReady && remote.error
                     ? `No loaded coins match “${trimmed}”, and searching all coins failed. ${remote.error}`
-                    : `No coins match “${trimmed}”.`}
+                    : filtering ? `No coins match “${trimmed}”.`
+                      : filter === 'favorites' ? 'No favorite coins yet.' : 'No coins found.'}
                 </td>
               </tr>
             )}
@@ -158,9 +274,16 @@ export default function CryptoWatchlist({
             })}
           </tbody>
         </table>
-        {filtering ? (
-          filterNote && <div className="watchlist__more">{filterNote}</div>
-        ) : (
+        {filtering && filterNote && <div className="watchlist__more">{filterNote}</div>}
+        {category && categoryReady && (categoryData.hasMore || categoryData.error) && (
+          <div className="watchlist__more">
+            {categoryData.error && <>Couldn't load more coins. {categoryData.error} </>}
+            <button type="button" className="watchlist__retry" onClick={loadCategoryMore} disabled={categoryData.loadingMore}>
+              {categoryData.loadingMore ? 'Loading more coins…' : categoryData.error ? 'Retry' : 'Load more'}
+            </button>
+          </div>
+        )}
+        {filter === 'all' && !filtering && (
           <>
             {(hasMore || loadMoreError) && (
               <div className="watchlist__more" ref={sentinelRef}>
@@ -182,6 +305,8 @@ export default function CryptoWatchlist({
           </>
         )}
       </div>
+      </>
+      )}
     </>
   );
 }

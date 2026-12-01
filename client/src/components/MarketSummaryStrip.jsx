@@ -106,6 +106,7 @@ export default function MarketSummaryStrip({ onOpenMetals }) {
             <span key={q.id} className="market-strip__pair" title={q.label}>
               <span className="market-strip__symbol">{q.symbolLabel}</span>
               <span className="market-strip__value">{q.price?.toFixed(q.decimals)}</span>
+              <span className="market-strip__source">{q.id === 'dxy' ? 'Index' : 'Spot'}</span>
               <Change value={q.changePercent} />
             </span>
           ))}
@@ -120,11 +121,12 @@ export default function MarketSummaryStrip({ onOpenMetals }) {
           onClick={onOpenMetals}
           title={`${m.label} spot (${m.symbolLabel}) · day change from futures — open Metals`}
         >
-          <span className="market-strip__kicker">{m.label}</span>
+          <span className="market-strip__kicker">{m.label} <span className="market-strip__source">Spot</span></span>
           <span className="market-strip__pair">
             <span className="market-strip__value">{formatCurrency(m.price, m.currency)}</span>
             <Change value={m.changePercent} />
           </span>
+          {Number.isFinite(m.changePercent) && <span className="market-strip__source">Change: futures</span>}
         </button>
       ))}
 

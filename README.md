@@ -49,10 +49,12 @@ CoinGecko's rate limit. No paid API keys or secrets are required anywhere.
   snapshot of ~20 large US-listed companies by market cap) with a chart for whichever row you click.
   *Note: this list is a fixed snapshot, not a live market-cap ranking — see `server/instruments.js`.
   Anthropic and SpaceX are private companies with no public ticker, so they aren't included.*
-- **Crypto** — Top 20 coins by market cap (live-ranked via CoinGecko) plus Cookie DAO (COOKIE),
-  Official Trump (TRUMP), and World Liberty Financial (WLFI), with a chart for whichever row you
-  click. CoinGecko's free public API caps historical data at 365 days, so "5Y" shows the same
-  1-year window as "1Y" for crypto.
+- **Crypto** — Browse CoinGecko coins by market cap, with filters for the Top 20, Stablecoins,
+  DeFi, Layer 1, and signed-in favorites. Category lists use CoinGecko's classifications and load
+  additional pages on demand; text search within a category searches the pages loaded so far.
+  The All coins search also finds coins beyond the loaded pages. Select a row to see its chart.
+  CoinGecko's free API caps historical data at 365 days, so "5Y" shows the same 1-year window as
+  "1Y" for crypto.
 
 ## Project layout
 
@@ -163,6 +165,8 @@ IP:
 | `GET /api/price/live-batch?ids=a,b,c`   | Live prices for several metal/stock/index ids in one call.            |
 | `GET /api/price/history?id=gold&range=1d` | Historical price points. `range`: `1h,1d,1w,1m,6m,1y,5y`.            |
 | `GET /api/crypto/list`                  | Top 20 coins by market cap + Cookie/Trump/WLFI, with live quotes.      |
+| `GET /api/crypto/markets?page=1&category=stablecoins` | Market-cap-ordered page; category is optional (`stablecoins`, `decentralized-finance-defi`, or `layer-1`). |
+| `GET /api/crypto/quotes?ids=bitcoin,ethereum` | Live quotes for up to 100 CoinGecko coin IDs.                   |
 | `GET /api/crypto/live?id=bitcoin`       | Live quote for one CoinGecko coin id.                                  |
 | `GET /api/crypto/history?id=bitcoin&range=1d` | Historical price points for one coin.                            |
 | `GET /api/health`                       | Health check.                                                          |

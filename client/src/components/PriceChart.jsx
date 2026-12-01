@@ -133,6 +133,7 @@ function ChartTypeToggle({ chartType, onChartTypeChange }) {
         <button
           type="button"
           className={`chart-type-button${chartType === 'line' ? ' active' : ''}`}
+          aria-label="Select line chart"
           aria-pressed={chartType === 'line'}
           onClick={() => onChartTypeChange?.('line')}
         >
@@ -141,6 +142,7 @@ function ChartTypeToggle({ chartType, onChartTypeChange }) {
         <button
           type="button"
           className={`chart-type-button${chartType === 'candles' ? ' active' : ''}`}
+          aria-label="Select candlestick chart"
           aria-pressed={chartType === 'candles'}
           onClick={() => onChartTypeChange?.('candles')}
         >
