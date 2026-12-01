@@ -69,6 +69,10 @@ export function fetchTopMovers(type) {
   return getJson(`/api/movers?type=${encodeURIComponent(type)}`);
 }
 
+export function fetchMarketSummary() {
+  return getJson('/api/market/summary');
+}
+
 export function fetchPriceHistory(id, range) {
   return getJson(`/api/price/history?id=${encodeURIComponent(id)}&range=${encodeURIComponent(range)}`);
 }

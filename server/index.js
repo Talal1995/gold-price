@@ -19,6 +19,7 @@ import { createChatRouter } from './chat.js';
 import { searchMarkets } from './search.js';
 import { getFavorites, setFavorites, sanitizeFavorites, MAX_FAVORITES } from './favorites.js';
 import { rankMovers, toMover } from './movers.js';
+import { marketStatusFromPeriod } from './marketStatus.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -132,14 +133,17 @@ async function getMetalLivePrice(instrument) {
   };
 }
 
-async function getYahooLivePrice(instrument) {
-  const url = `${YAHOO_CHART_URL}/${encodeURIComponent(instrument.historySymbol)}?range=1d&interval=1m`;
+async function fetchYahooMeta(symbol) {
+  const url = `${YAHOO_CHART_URL}/${encodeURIComponent(symbol)}?range=1d&interval=1m`;
   const response = await fetch(url, { headers: YAHOO_HEADERS });
   if (!response.ok) throw new Error(`Upstream responded with ${response.status}`);
   const payload = await response.json();
   const meta = payload?.chart?.result?.[0]?.meta;
   if (!meta) throw new Error('Unexpected response shape from Yahoo Finance');
+  return meta;
+}
 
+function quoteFromYahooMeta(meta) {
   const price = meta.regularMarketPrice;
   const previousClose = meta.previousClose ?? meta.chartPreviousClose ?? null;
   const changePercent =
@@ -154,6 +158,10 @@ async function getYahooLivePrice(instrument) {
     previousClose,
     changePercent,
   };
+}
+
+async function getYahooLivePrice(instrument) {
+  return quoteFromYahooMeta(await fetchYahooMeta(instrument.historySymbol));
 }
 
 async function fetchLivePrice(instrument) {
@@ -290,6 +298,73 @@ app.get('/api/movers', async (req, res) => {
   } catch (err) {
     console.error(`Failed to compute ${type} movers:`, err.message);
     res.status(err.status || 502).json({ error: `Failed to load top movers` });
+  }
+});
+
+// Compact dashboard header: US session state, dollar context, and a gold/silver
+// snapshot. Each piece is fetched independently so one failing upstream only
+// blanks its own slot.
+const SUMMARY_TTL_MS = 30_000;
+const SESSION_SYMBOL = '^IXIC';
+const USD_SYMBOLS = [
+  { id: 'dxy', label: 'US Dollar Index', symbolLabel: 'DXY', symbol: 'DX-Y.NYB', decimals: 2 },
+  { id: 'eurusd', label: 'Euro / US Dollar', symbolLabel: 'EUR/USD', symbol: 'EURUSD=X', decimals: 4 },
+];
+const SUMMARY_METALS = ['gold', 'silver'];
+
+async function buildMarketSummary() {
+  const settledValue = (r) => (r.status === 'fulfilled' ? r.value : null);
+  const [sessionMeta, usd, metals] = await Promise.all([
+    fetchYahooMeta(SESSION_SYMBOL).then((m) => m, () => null),
+    Promise.allSettled(
+      USD_SYMBOLS.map(async ({ symbol, ...rest }) => {
+        const quote = quoteFromYahooMeta(await fetchYahooMeta(symbol));
+        return { ...rest, price: quote.price, changePercent: quote.changePercent, updatedAt: quote.updatedAt };
+      })
+    ),
+    Promise.allSettled(
+      SUMMARY_METALS.map(async (id) => {
+        const instrument = findInstrument(id);
+        const [spot, futures] = await Promise.allSettled([
+          fetchLivePrice(instrument),
+          withCache(`metal-change:${id}`, 30000, () => getYahooLivePrice(instrument)),
+        ]);
+        if (spot.status !== 'fulfilled') throw spot.reason;
+        return {
+          id,
+          label: instrument.label,
+          symbolLabel: instrument.symbolLabel,
+          price: spot.value.price,
+          currency: spot.value.currency,
+          updatedAt: spot.value.updatedAt,
+          // Spot has no previous close, so the day's move comes from the futures contract.
+          changePercent: settledValue(futures)?.changePercent ?? null,
+        };
+      })
+    ),
+  ]);
+
+  const summary = {
+    generatedAt: new Date().toISOString(),
+    market: sessionMeta
+      ? { exchange: 'US equities', ...marketStatusFromPeriod(sessionMeta.currentTradingPeriod) }
+      : null,
+    usd: usd.map(settledValue).filter(Boolean),
+    metals: metals.map(settledValue).filter(Boolean),
+  };
+  if (!summary.market?.status) summary.market = null;
+  if (!summary.market && !summary.usd.length && !summary.metals.length) {
+    throw new Error('All market summary sources failed');
+  }
+  return summary;
+}
+
+app.get('/api/market/summary', async (_req, res) => {
+  try {
+    res.json(await withCache('market:summary', SUMMARY_TTL_MS, buildMarketSummary));
+  } catch (err) {
+    console.error('Failed to build market summary:', err.message);
+    res.status(502).json({ error: 'Market summary is temporarily unavailable' });
   }
 });
 

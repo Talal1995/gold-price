@@ -8,6 +8,7 @@ import StocksPage from './pages/StocksPage';
 import CryptoPage from './pages/CryptoPage';
 import MarketChat from './components/MarketChat';
 import GlobalSearch from './components/GlobalSearch';
+import MarketSummaryStrip from './components/MarketSummaryStrip';
 import QuotePage from './pages/QuotePage';
 import WatchlistPage from './pages/WatchlistPage';
 import useFavorites from './hooks/useFavorites';
@@ -118,6 +119,7 @@ function App() {
             )}
           </div>
         </div>
+        <MarketSummaryStrip onOpenMetals={() => selectTab('metals')} />
       </header>
 
       <Tabs
