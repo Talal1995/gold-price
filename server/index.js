@@ -5,7 +5,14 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { existsSync } from 'fs';
 import { ALL_INSTRUMENTS, STOCKS, findInstrument } from './instruments.js';
-import { getCryptoWatchlist, getCryptoLive, getCryptoHistory, getCryptoCandles } from './crypto.js';
+import {
+  getCryptoWatchlist,
+  getCryptoMarketsPage,
+  MARKETS_MAX_PAGE,
+  getCryptoLive,
+  getCryptoHistory,
+  getCryptoCandles,
+} from './crypto.js';
 import { withCache } from './cache.js';
 import { createChatRouter } from './chat.js';
 import { searchMarkets } from './search.js';
@@ -368,6 +375,20 @@ app.get('/api/crypto/list', async (_req, res) => {
   } catch (err) {
     console.error('Failed to fetch crypto watchlist:', err.message);
     res.status(err.status || 502).json({ error: `Failed to fetch crypto watchlist: ${err.message}` });
+  }
+});
+
+app.get('/api/crypto/markets', async (req, res) => {
+  const page = Number(req.query.page ?? 1);
+  if (!Number.isInteger(page) || page < 1 || page > MARKETS_MAX_PAGE) {
+    return res.status(400).json({ error: `Provide ?page=1..${MARKETS_MAX_PAGE}` });
+  }
+
+  try {
+    res.json(await getCryptoMarketsPage(page));
+  } catch (err) {
+    console.error(`Failed to fetch crypto markets page ${page}:`, err.message);
+    res.status(err.status || 502).json({ error: `Failed to fetch coins: ${err.message}` });
   }
 });
 

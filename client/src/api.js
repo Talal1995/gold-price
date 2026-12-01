@@ -77,6 +77,10 @@ export function fetchCryptoList() {
   return getJson('/api/crypto/list');
 }
 
+export function fetchCryptoMarkets(page) {
+  return getJson(`/api/crypto/markets?page=${encodeURIComponent(page)}`);
+}
+
 export function fetchCryptoLive(id) {
   return getJson(`/api/crypto/live?id=${encodeURIComponent(id)}`);
 }

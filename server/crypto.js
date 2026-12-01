@@ -33,6 +33,7 @@ const REQUEST_TIMEOUT_MS = 10_000;
 const EXTRA_IDS = ['cookie', 'official-trump', 'world-liberty-financial'];
 
 const LIST_TTL_MS = 45_000;
+const DEEP_PAGE_TTL_MS = 5 * 60_000;
 const HISTORY_TTL_MS = 60_000;
 
 // CoinGecko's `days` parameter for /market_chart. The free/public API caps
@@ -116,8 +117,8 @@ function fetchMarkets(query) {
 export function getCryptoWatchlist() {
   return withCache('crypto:list', LIST_TTL_MS, async () => {
     const [top20Result, extrasResult] = await Promise.allSettled([
-      fetchMarkets('order=market_cap_desc&per_page=20&page=1'),
-      fetchMarkets(`ids=${EXTRA_IDS.join(',')}`),
+      getCryptoMarketsPage(1).then((p) => p.coins.slice(0, 20)),
+      fetchMarkets(`ids=${EXTRA_IDS.join(',')}`).then((data) => data.map(mapMarketEntry)),
     ]);
 
     if (top20Result.status === 'rejected' && extrasResult.status === 'rejected') {
@@ -134,13 +135,30 @@ export function getCryptoWatchlist() {
     const extras = extrasResult.status === 'fulfilled' ? extrasResult.value : [];
 
     const seen = new Set();
-    return [...top20, ...extras]
-      .filter((c) => {
-        if (seen.has(c.id)) return false;
-        seen.add(c.id);
-        return true;
-      })
-      .map(mapMarketEntry);
+    return [...top20, ...extras].filter((c) => {
+      if (seen.has(c.id)) return false;
+      seen.add(c.id);
+      return true;
+    });
+  });
+}
+
+export const MARKETS_PER_PAGE = 100;
+// CoinGecko lists ~17k coins; 250 pages of 100 is a generous ceiling.
+export const MARKETS_MAX_PAGE = 250;
+
+// One page of every CoinGecko-listed coin, ordered by market cap. Used for
+// the scrollable "all coins" list; each page is fetched only when scrolled to.
+export function getCryptoMarketsPage(page) {
+  // Deeper pages change less and are costlier to refetch under the free rate limit.
+  const ttl = page === 1 ? LIST_TTL_MS : DEEP_PAGE_TTL_MS;
+  return withCache(`crypto:markets:${page}`, ttl, async () => {
+    const data = await fetchMarkets(`order=market_cap_desc&per_page=${MARKETS_PER_PAGE}&page=${page}`);
+    return {
+      page,
+      coins: data.map(mapMarketEntry),
+      hasMore: data.length === MARKETS_PER_PAGE && page < MARKETS_MAX_PAGE,
+    };
   });
 }
 
