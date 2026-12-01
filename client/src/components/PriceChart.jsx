@@ -7,11 +7,51 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
+  ReferenceLine,
   usePlotArea,
   useXAxisScale,
   useYAxisScale,
 } from 'recharts';
 import { formatCurrency, formatTimestamp } from '../utils/format';
+
+const REFERENCE_STYLES = {
+  spot: { stroke: '#b8892b', strokeDasharray: '7 4' },
+  previousClose: { stroke: '#6b7a86', strokeDasharray: '2 4' },
+};
+// A previous close is a daily reference; on multi-week ranges it just squashes the chart.
+const PREVIOUS_CLOSE_RANGES = new Set(['1h', '1d']);
+
+function ChartLegend({ historySource, references, lineColor, chartType, currency }) {
+  if (!historySource && !references.length) return null;
+  return (
+    <ul className="chart-legend" aria-label="Chart legend">
+      {historySource && (
+        <li className="chart-legend__item">
+          {chartType === 'candles' ? (
+            <span className="chart-legend__swatch chart-legend__swatch--candles" aria-hidden="true" />
+          ) : (
+            <span className="chart-legend__swatch" style={{ borderTopColor: lineColor }} aria-hidden="true" />
+          )}
+          <span className="chart-legend__label">{historySource.label}</span>
+          {historySource.kind === 'futures' && <span className="chart-legend__tag">futures</span>}
+        </li>
+      )}
+      {references.map((ref) => (
+        <li key={ref.key} className="chart-legend__item">
+          <span
+            className={`chart-legend__swatch chart-legend__swatch--${ref.key}`}
+            style={{ borderTopColor: REFERENCE_STYLES[ref.key].stroke }}
+            aria-hidden="true"
+          />
+          <span className="chart-legend__label">
+            {ref.label} <strong>{formatCurrency(ref.value, currency)}</strong>
+            {ref.source && <span className="chart-legend__source"> · {ref.source}</span>}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function ChartTooltip({ active, payload, range, currency, chartType }) {
   if (!active || !payload?.length) return null;
@@ -121,8 +161,15 @@ export default function PriceChart({
   candlesError = null,
   chartType = 'line',
   onChartTypeChange,
+  historySource = null,
+  spot = null,
+  previousClose = null,
 }) {
   const gradientId = `price-gradient-${useId().replaceAll(':', '')}`;
+  const references = [
+    spot && { key: 'spot', ...spot },
+    previousClose && PREVIOUS_CLOSE_RANGES.has(range) && { key: 'previousClose', ...previousClose },
+  ].filter((ref) => ref && Number.isFinite(ref.value));
   const chartData = chartType === 'candles' ? candles : points;
   const status = error
     ? `Unable to load chart data. ${error}`
@@ -147,9 +194,12 @@ export default function PriceChart({
     );
   }
 
-  const bounds = chartType === 'candles'
-    ? chartData.flatMap((candle) => [candle.low, candle.high])
-    : chartData.map((point) => point.price);
+  const bounds = [
+    ...(chartType === 'candles'
+      ? chartData.flatMap((candle) => [candle.low, candle.high])
+      : chartData.map((point) => point.price)),
+    ...references.map((ref) => ref.value),
+  ];
   const min = Math.min(...bounds);
   const max = Math.max(...bounds);
   const padding = max === min
@@ -202,8 +252,25 @@ export default function PriceChart({
             isAnimationActive={false}
           />
           {chartType === 'candles' && <CandlestickLayer candles={chartData} />}
+          {references.map((ref) => (
+            <ReferenceLine
+              key={ref.key}
+              y={ref.value}
+              stroke={REFERENCE_STYLES[ref.key].stroke}
+              strokeDasharray={REFERENCE_STYLES[ref.key].strokeDasharray}
+              strokeWidth={1.5}
+              ifOverflow="extendDomain"
+            />
+          ))}
         </AreaChart>
       </ResponsiveContainer>
+      <ChartLegend
+        historySource={historySource}
+        references={references}
+        lineColor={lineColor}
+        chartType={chartType}
+        currency={currency}
+      />
     </>
   );
 }

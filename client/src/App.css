@@ -140,6 +140,15 @@
 .stocks-layout__watchlist { min-width: 0; padding: 18px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 8px 22px rgba(25,37,48,.055); }
 .stocks-layout__chart { min-width: 0; }
 .watchlist-scroll { width: 100%; overflow-x: auto; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; padding: 10px 2px 0; list-style: none; border-top: 1px solid var(--border-soft); color: var(--text-muted); font-size: .72rem; }
+.chart-legend__item { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+.chart-legend__swatch { flex: none; width: 22px; height: 0; border-top: 2px solid var(--text-faint); }
+.chart-legend__swatch--spot { border-top-style: dashed; }
+.chart-legend__swatch--previousClose { border-top-style: dotted; border-top-width: 3px; }
+.chart-legend__swatch--candles { width: 12px; height: 10px; border: 0; background: linear-gradient(90deg, #197451 0 45%, transparent 45% 55%, #bd4a4a 55%); border-radius: 2px; }
+.chart-legend__label strong { color: var(--text); font-weight: 750; font-variant-numeric: tabular-nums; }
+.chart-legend__source { color: var(--text-faint); }
+.chart-legend__tag { padding: 1px 6px; color: #8a5a00; background: #fff4d6; border-radius: 999px; font-size: .62rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
 .watchlist-scroll--tall { max-height: min(640px, 70vh); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .watchlist-scroll--tall .watchlist th { position: sticky; top: 0; z-index: 1; background: var(--surface); }
 .watchlist-scroll--tall .watchlist__name { max-width: 110px; overflow: hidden; text-overflow: ellipsis; }

@@ -114,6 +114,7 @@ export default function InstrumentPanel({
           points: data.points || [],
           candles: data.candles || [],
           currency: data.currency || 'USD',
+          source: data.source || null,
         });
       })
       .catch((err) => {
@@ -128,6 +129,15 @@ export default function InstrumentPanel({
       cancelled = true;
     };
   }, [instrumentId, range, fetchHistoryFn, refreshNonce]);
+
+  const isMetal = liveData?.type === 'metal';
+  const spot = liveData
+    ? { label: isMetal ? 'Spot' : 'Last price', value: liveData.price, source: liveData.source }
+    : null;
+  // Metals' live price is spot, which has no close; the futures contract does.
+  const previousClose = isMetal
+    ? metalChange && { label: 'Futures prev. close', value: metalChange.previousClose, source: metalChange.source }
+    : liveData && { label: 'Previous close', value: liveData.previousClose, source: liveData.source };
 
   return (
     <section className="chart-card">
@@ -158,6 +168,9 @@ export default function InstrumentPanel({
         error={historyError}
         chartType={chartType}
         onChartTypeChange={setChartType}
+        historySource={history.source}
+        spot={spot}
+        previousClose={previousClose}
       />
     </section>
   );

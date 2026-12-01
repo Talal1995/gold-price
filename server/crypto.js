@@ -34,6 +34,7 @@ const EXTRA_IDS = ['cookie', 'official-trump', 'world-liberty-financial'];
 
 const LIST_TTL_MS = 45_000;
 const DEEP_PAGE_TTL_MS = 5 * 60_000;
+const CRYPTO_HISTORY_SOURCE = { kind: 'history', label: 'Price history · CoinGecko' };
 const HISTORY_TTL_MS = 60_000;
 
 // CoinGecko's `days` parameter for /market_chart. The free/public API caps
@@ -61,6 +62,7 @@ function mapMarketEntry(c) {
       typeof c.price_change_percentage_24h === 'number' ? c.price_change_percentage_24h : null,
     updatedAt: c.last_updated,
     marketCapRank: c.market_cap_rank ?? null,
+    source: 'CoinGecko',
   };
 }
 
@@ -201,6 +203,7 @@ export function getCryptoHistory(id, rangeKey) {
       currency: 'USD',
       points,
       capped: rangeKey === '5y',
+      source: CRYPTO_HISTORY_SOURCE,
     };
   });
 }
@@ -238,7 +241,7 @@ export function getCryptoCandles(id, rangeKey) {
       candles = candles.filter((candle) => candle.time >= cutoff);
     }
 
-    return { id, range: rangeKey, currency: 'USD', candles, capped: rangeKey === '5y' };
+    return { id, range: rangeKey, currency: 'USD', candles, capped: rangeKey === '5y', source: CRYPTO_HISTORY_SOURCE };
   });
 }
 

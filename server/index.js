@@ -166,8 +166,16 @@ async function fetchLivePrice(instrument) {
     label: instrument.label,
     symbolLabel: instrument.symbolLabel,
     type: instrument.type,
+    source: instrument.liveSource === 'metal' ? 'gold-api.com spot' : 'Yahoo Finance',
     ...result,
   };
+}
+
+// Metals chart futures (spot has no free history), so the legend must say so.
+function historySourceFor(instrument) {
+  return instrument.type === 'metal'
+    ? { kind: 'futures', label: `Futures history (${instrument.historySymbol}) · Yahoo Finance` }
+    : { kind: 'history', label: `Price history (${instrument.historySymbol}) · Yahoo Finance` };
 }
 
 app.use(createChatRouter({
@@ -210,6 +218,9 @@ app.get('/api/price/metal-change', async (req, res) => {
       change: quote.price - quote.previousClose,
       changePercent: quote.changePercent,
       currency: quote.currency,
+      price: quote.price,
+      previousClose: quote.previousClose,
+      source: `Yahoo Finance futures (${instrument.historySymbol})`,
     });
   } catch (err) {
     console.error(`Failed to fetch futures change for ${instrument.id}:`, err.message);
@@ -354,6 +365,7 @@ app.get('/api/price/history', async (req, res) => {
       currency: result.meta?.currency || 'USD',
       points,
       candles,
+      source: historySourceFor(instrument),
     });
   } catch (err) {
     console.error(`Failed to fetch price history for ${instrument.id}:`, err.message);

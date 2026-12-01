@@ -32,7 +32,7 @@ export default function CryptoDetailPanel({ coin, defaultRange = '1d', onRefresh
     fetchCryptoHistory(coin.id, range)
       .then((data) => {
         if (cancelled) return;
-        setHistory({ points: data.points || [], currency: data.currency || 'USD' });
+        setHistory({ points: data.points || [], currency: data.currency || 'USD', source: data.source || null });
       })
       .catch((err) => {
         if (cancelled) return;
@@ -98,6 +98,8 @@ export default function CryptoDetailPanel({ coin, defaultRange = '1d', onRefresh
         candlesError={candlesError}
         chartType={chartType}
         onChartTypeChange={setChartType}
+        historySource={history.source}
+        spot={{ label: 'Last price', value: coin.price, source: coin.source }}
       />
     </section>
   );
