@@ -1278,12 +1278,13 @@
 }
 
 @media (max-width: 480px) {
+  /* Keep summary stats side by side on phones instead of a tall single column. */
   .portfolio-container .header-stats,
-  .portfolio-container .stats-grid { grid-template-columns: 1fr; }
-  .portfolio-container .stat-card.total-value { grid-column: auto; }
+  .portfolio-container .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .portfolio-container .stat-card { padding: 12px; }
+  .portfolio-container .holding-card:hover { transform: none; }
   .portfolio-container .portfolio-header,
   .portfolio-container .asset-section { padding: 15px; }
   .portfolio-container .header-top { align-items: flex-start; }
   .portfolio-container .holdings-grid { grid-template-columns: 1fr; }
 }
-

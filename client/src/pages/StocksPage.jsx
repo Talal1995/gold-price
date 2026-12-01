@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { fetchInstruments } from '../api';
+import { revealOnSingleColumn } from '../utils/reveal';
 import StockWatchlist from '../components/StockWatchlist';
 import InstrumentPanel from '../components/InstrumentPanel';
 import TopMovers from '../components/TopMovers';
@@ -9,6 +10,12 @@ export default function StocksPage() {
   const [selectedId, setSelectedId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const chartRef = useRef(null);
+
+  const handleSelect = (id) => {
+    setSelectedId(id);
+    revealOnSingleColumn(chartRef.current);
+  };
 
   useEffect(() => {
     fetchInstruments()
@@ -31,11 +38,11 @@ export default function StocksPage() {
 
   return (
     <>
-    <TopMovers type="stocks" selectedId={selectedId} onSelect={setSelectedId} />
+    <TopMovers type="stocks" selectedId={selectedId} onSelect={handleSelect} />
     <div className="stocks-layout">
       <aside className="stocks-layout__watchlist">
         <h2 className="chart-card__title">NASDAQ, Mag 7 &amp; top 20 by market cap*</h2>
-        <StockWatchlist instruments={instruments} selectedId={selectedId} onSelect={setSelectedId} />
+        <StockWatchlist instruments={instruments} selectedId={selectedId} onSelect={handleSelect} />
         <p className="watchlist__note">
           * Curated static list of large, liquid US-listed companies (includes NVIDIA, Apple, Tesla
           and Amazon as requested) — not a live market-cap ranking. Anthropic and SpaceX are private
@@ -43,7 +50,7 @@ export default function StocksPage() {
         </p>
       </aside>
       {selectedId && (
-        <div className="stocks-layout__chart">
+        <div className="stocks-layout__chart" ref={chartRef}>
           <InstrumentPanel
             instrumentId={selectedId}
             defaultRange="1d"

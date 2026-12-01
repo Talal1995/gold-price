@@ -115,7 +115,7 @@ export default function MarketChat() {
       {!open && (
         <button ref={launcherRef} type="button" className="market-chat__launcher" aria-expanded="false" aria-controls="market-chat-panel" onClick={() => setOpen(true)}>
           <span className="market-chat__launcher-icon" aria-hidden="true">✦</span>
-          Ask the market assistant
+          <span className="market-chat__launcher-label">Ask the market assistant</span>
         </button>
       )}
       {open && (

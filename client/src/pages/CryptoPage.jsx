@@ -3,6 +3,7 @@ import { fetchCryptoLive, fetchCryptoMarkets } from '../api';
 import CryptoWatchlist from '../components/CryptoWatchlist';
 import CryptoDetailPanel from '../components/CryptoDetailPanel';
 import TopMovers from '../components/TopMovers';
+import { revealOnSingleColumn } from '../utils/reveal';
 
 // The markets endpoint returns live quotes alongside each coin, so polling
 // page 1 keeps the top of the list fresh. Deeper pages are loaded on scroll
@@ -33,6 +34,7 @@ export default function CryptoPage() {
   const loadingMoreRef = useRef(false);
   const firstPageIdsRef = useRef(new Set());
   const selectedIdRef = useRef(null);
+  const chartRef = useRef(null);
 
   const refreshSelected = useCallback(async (id) => {
     if (!id || firstPageIdsRef.current.has(id)) return;
@@ -100,6 +102,7 @@ export default function CryptoPage() {
     setSelectedQuote(null);
     setSelectedPreview(preview?.id === id ? preview : null);
     refreshSelected(id);
+    revealOnSingleColumn(chartRef.current);
   }, [refreshSelected]);
 
   // The preview (the row/chip that was clicked) keeps the panel populated for
@@ -132,7 +135,7 @@ export default function CryptoPage() {
         </p>
       </aside>
       {selectedId && (
-        <div className="stocks-layout__chart">
+        <div className="stocks-layout__chart" ref={chartRef}>
           <CryptoDetailPanel coinId={selectedId} coin={selectedCoin} defaultRange="1d" onRefresh={poll} />
         </div>
       )}

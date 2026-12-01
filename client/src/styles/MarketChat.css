@@ -242,6 +242,9 @@
 .app__footer { margin-bottom: 56px; }
 
 @media (max-width: 560px) {
-  .market-chat__launcher { right: 16px; bottom: 16px; }
+  .market-chat__launcher { right: 14px; bottom: 14px; justify-content: center; width: 52px; height: 52px; padding: 0; }
+  .market-chat__launcher-icon { font-size: 1.3rem; }
+  /* Icon-only on phones so it doesn't cover table rows; the label stays for screen readers. */
+  .market-chat__launcher-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .market-chat__panel { inset: 0; width: auto; height: auto; border: 0; border-radius: 0; }
 }
