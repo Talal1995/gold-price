@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { searchInstruments } from '../api';
+import { useFavoritesContext } from '../context/FavoritesContext';
+import FavoriteButton from './FavoriteButton';
 
 const DEBOUNCE_MS = 250;
 
@@ -25,6 +27,7 @@ export default function GlobalSearch({ onPick }) {
   const inputRef = useRef(null);
   const rootRef = useRef(null);
   const listId = useId();
+  const favorites = useFavoritesContext();
 
   useEffect(() => {
     if (!open) return undefined;
@@ -74,10 +77,18 @@ export default function GlobalSearch({ onPick }) {
   }, []);
 
   // Group by asset class while keeping a flat index for keyboard navigation.
-  const groups = TYPE_ORDER.map((type) => ({
-    type,
-    items: results.filter((r) => r.type === type),
-  }))
+  // With an empty query, signed-in users see their favorites first.
+  const trimmed = query.trim();
+  const groups = [
+    ...(!trimmed && favorites.items.length
+      ? [{ key: 'favorites', label: 'Favorites', items: favorites.items }]
+      : []),
+    ...TYPE_ORDER.map((type) => ({
+      key: type,
+      label: trimmed ? TYPE_LABELS[type] : `Popular · ${TYPE_LABELS[type]}`,
+      items: results.filter((r) => r.type === type),
+    })),
+  ]
     .filter((g) => g.items.length > 0)
     .map((g, i, all) => ({
       ...g,
@@ -143,17 +154,14 @@ export default function GlobalSearch({ onPick }) {
           )}
           {groups.map((group) => {
             return (
-              <div key={group.type} role="group" aria-label={TYPE_LABELS[group.type]}>
-                <div className="global-search__group">
-                  {query.trim() ? TYPE_LABELS[group.type] : `Popular · ${TYPE_LABELS[group.type]}`}
-                </div>
+              <div key={group.key} role="group" aria-label={group.label}>
+                <div className="global-search__group">{group.label}</div>
                 {group.items.map((item, i) => {
                   const index = group.start + i;
                   return (
-                    <button
+                    <div
                       key={`${item.type}:${item.id}`}
                       id={`${listId}-${index}`}
-                      type="button"
                       role="option"
                       aria-selected={index === activeIndex}
                       className={`global-search__option${index === activeIndex ? ' is-active' : ''}`}
@@ -163,7 +171,8 @@ export default function GlobalSearch({ onPick }) {
                       <span className="global-search__symbol">{item.symbolLabel}</span>
                       <span className="global-search__label">{item.label}</span>
                       {item.exchange && <span className="global-search__exchange">{item.exchange}</span>}
-                    </button>
+                      <FavoriteButton item={item} />
+                    </div>
                   );
                 })}
               </div>

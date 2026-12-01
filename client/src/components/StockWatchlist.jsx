@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fetchLivePriceBatch } from '../api';
 import { formatCurrency } from '../utils/format';
+import FavoriteButton from './FavoriteButton';
 
 const WATCHLIST_POLL_MS = 20000;
 
@@ -45,6 +46,7 @@ export default function StockWatchlist({ instruments, selectedId, onSelect }) {
       <table className="watchlist">
         <thead>
           <tr>
+            <th aria-label="Favorite" />
             <th>Name</th>
             <th>Price</th>
             <th>Change</th>
@@ -62,6 +64,7 @@ export default function StockWatchlist({ instruments, selectedId, onSelect }) {
                 className={`watchlist__row${instrument.id === selectedId ? ' selected' : ''}`}
                 onClick={() => onSelect(instrument.id)}
               >
+                <td><FavoriteButton item={instrument} /></td>
                 <td>
                   <div className="watchlist__name">{instrument.label}</div>
                   <div className="watchlist__symbol">{instrument.symbolLabel}</div>

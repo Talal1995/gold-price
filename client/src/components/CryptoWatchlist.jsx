@@ -1,4 +1,5 @@
 import { formatCurrency } from '../utils/format';
+import FavoriteButton from './FavoriteButton';
 
 // Presentational table: unlike StockWatchlist (which polls its own batch
 // endpoint), the crypto list + live quotes are already fetched together by
@@ -17,6 +18,7 @@ export default function CryptoWatchlist({ coins, selectedId, onSelect, loading, 
       <table className="watchlist">
         <thead>
           <tr>
+            <th aria-label="Favorite" />
             <th>#</th>
             <th>Coin</th>
             <th>Price</th>
@@ -34,6 +36,7 @@ export default function CryptoWatchlist({ coins, selectedId, onSelect, loading, 
                 className={`watchlist__row${coin.id === selectedId ? ' selected' : ''}`}
                 onClick={() => onSelect(coin.id)}
               >
+                <td><FavoriteButton item={coin} /></td>
                 <td className="watchlist__rank">{coin.marketCapRank ?? '—'}</td>
                 <td>
                   <div className="watchlist__name">{coin.label}</div>

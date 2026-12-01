@@ -17,6 +17,7 @@ export default function QuotePage({ instrument, onClose }) {
         title={`${instrument.label} (${instrument.symbolLabel})`}
         defaultRange="1d"
         showMetalChange={instrument.type === 'metal'}
+        favoriteItem={instrument}
         fetchLiveFn={isCrypto ? fetchCryptoLive : undefined}
         fetchHistoryFn={isCrypto ? fetchCryptoHistory : undefined}
       />

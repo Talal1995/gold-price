@@ -9,16 +9,23 @@ import CryptoPage from './pages/CryptoPage';
 import MarketChat from './components/MarketChat';
 import GlobalSearch from './components/GlobalSearch';
 import QuotePage from './pages/QuotePage';
+import WatchlistPage from './pages/WatchlistPage';
+import useFavorites from './hooks/useFavorites';
+import { FavoritesContext } from './context/FavoritesContext';
 
 const TABS = [
   { key: 'portfolio', label: 'My Portfolio' },
+  { key: 'watchlist', label: 'Watchlist' },
   { key: 'metals', label: 'Metals' },
   { key: 'stocks', label: 'Stocks' },
   { key: 'crypto', label: 'Crypto' },
 ];
 
+const SIGNED_IN_ONLY = new Set(['portfolio', 'watchlist']);
+
 const PAGES = {
   portfolio: Portfolio,
+  watchlist: WatchlistPage,
   metals: MetalsPage,
   stocks: StocksPage,
   crypto: CryptoPage,
@@ -78,6 +85,8 @@ function App() {
     setActiveTab('metals');
   };
 
+  const favorites = useFavorites(user?.token, handleLogout);
+
   if (loading) {
     return <div className="app__loading">Loading...</div>;
   }
@@ -89,6 +98,7 @@ function App() {
   const ActivePage = PAGES[activeTab];
 
   return (
+    <FavoritesContext.Provider value={favorites}>
     <div className="app">
       <header className="app__header">
         <div className="header-content">
@@ -111,7 +121,7 @@ function App() {
       </header>
 
       <Tabs
-        tabs={user ? TABS : TABS.filter((tab) => tab.key !== 'portfolio')}
+        tabs={user ? TABS : TABS.filter((tab) => !SIGNED_IN_ONLY.has(tab.key))}
         active={pickedInstrument ? null : activeTab}
         onSelect={selectTab}
       />
@@ -119,7 +129,7 @@ function App() {
       {pickedInstrument ? (
         <QuotePage instrument={pickedInstrument} onClose={() => setPickedInstrument(null)} />
       ) : (
-        <ActivePage />
+        <ActivePage onOpenQuote={setPickedInstrument} />
       )}
 
       <MarketChat />
@@ -132,6 +142,7 @@ function App() {
         <a href="https://www.coingecko.com" target="_blank" rel="noreferrer">CoinGecko</a>.
       </footer>
     </div>
+    </FavoritesContext.Provider>
   );
 }
 

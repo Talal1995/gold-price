@@ -27,6 +27,32 @@ export function searchInstruments(query) {
   return getJson(`/api/search?q=${encodeURIComponent(query)}`);
 }
 
+async function authedJson(url, token, options = {}) {
+  const response = await fetch(url, {
+    ...options,
+    headers: { ...options.headers, Authorization: `Bearer ${token}` },
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    const error = new Error(data?.error || `Request to ${url} failed with ${response.status}`);
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+
+export function fetchFavorites(token) {
+  return authedJson('/api/favorites', token);
+}
+
+export function saveFavorites(token, items) {
+  return authedJson('/api/favorites', token, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ items }),
+  });
+}
+
 export function fetchLivePrice(id) {
   return getJson(`/api/price/live?id=${encodeURIComponent(id)}`);
 }

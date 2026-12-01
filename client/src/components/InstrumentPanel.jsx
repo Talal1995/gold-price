@@ -3,6 +3,7 @@ import { fetchLivePrice, fetchMetalChange, fetchPriceHistory } from '../api';
 import PriceTicker from './PriceTicker';
 import RangeSelector from './RangeSelector';
 import PriceChart from './PriceChart';
+import FavoriteButton from './FavoriteButton';
 
 const LIVE_PRICE_POLL_MS = 15000;
 
@@ -16,6 +17,7 @@ export default function InstrumentPanel({
   title,
   defaultRange = '1d',
   showMetalChange = false,
+  favoriteItem,
   fetchLiveFn = fetchLivePrice,
   fetchHistoryFn = fetchPriceHistory,
 }) {
@@ -117,7 +119,12 @@ export default function InstrumentPanel({
 
   return (
     <section className="chart-card">
-      {title && <h2 className="chart-card__title">{title}</h2>}
+      {title && (
+        <div className="chart-card__heading">
+          <h2 className="chart-card__title">{title}</h2>
+          <FavoriteButton item={favoriteItem} />
+        </div>
+      )}
       <PriceTicker
         data={liveData}
         previousPrice={previousPrice}

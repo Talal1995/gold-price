@@ -9,6 +9,7 @@ import { getCryptoWatchlist, getCryptoLive, getCryptoHistory, getCryptoCandles }
 import { withCache } from './cache.js';
 import { createChatRouter } from './chat.js';
 import { searchMarkets } from './search.js';
+import { getFavorites, setFavorites, sanitizeFavorites, MAX_FAVORITES } from './favorites.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -55,6 +56,36 @@ app.get('/api/auth/verify', (req, res) => {
     return res.status(401).json({ error: 'Invalid or expired token' });
   }
   res.json({ valid: true });
+});
+
+function requireAuth(req, res, next) {
+  const token = req.headers.authorization?.replace('Bearer ', '');
+  const session = token && sessions.get(token);
+  if (!session) return res.status(401).json({ error: 'Invalid or expired token' });
+  req.user = session;
+  next();
+}
+
+app.get('/api/favorites', requireAuth, async (req, res) => {
+  try {
+    res.json(await getFavorites(req.user.email));
+  } catch (err) {
+    console.error('Failed to load favorites:', err.message);
+    res.status(500).json({ error: 'Failed to load favorites' });
+  }
+});
+
+app.put('/api/favorites', requireAuth, async (req, res) => {
+  const items = sanitizeFavorites(req.body?.items);
+  if (!items) {
+    return res.status(400).json({ error: `Provide up to ${MAX_FAVORITES} valid favorites in "items"` });
+  }
+  try {
+    res.json(await setFavorites(req.user.email, items));
+  } catch (err) {
+    console.error('Failed to save favorites:', err.message);
+    res.status(500).json({ error: 'Failed to save favorites' });
+  }
 });
 
 const YAHOO_HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; GoldPriceApp/1.0)' };
