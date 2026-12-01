@@ -35,6 +35,8 @@ export default function InstrumentPanel({
   const [historyLoading, setHistoryLoading] = useState(true);
   const [historyError, setHistoryError] = useState(null);
   const [chartType, setChartType] = useState('line');
+  const [refreshNonce, setRefreshNonce] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
 
   const loadLivePrice = useCallback(async () => {
     try {
@@ -63,6 +65,16 @@ export default function InstrumentPanel({
     return () => clearInterval(id);
   }, [loadLivePrice]);
 
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    setRefreshNonce((n) => n + 1);
+    try {
+      await loadLivePrice();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [loadLivePrice]);
+
   useEffect(() => {
     if (!showMetalChange) return undefined;
     let cancelled = false;
@@ -88,7 +100,7 @@ export default function InstrumentPanel({
       cancelled = true;
       clearInterval(id);
     };
-  }, [instrumentId, showMetalChange]);
+  }, [instrumentId, showMetalChange, refreshNonce]);
 
   useEffect(() => {
     let cancelled = false;
@@ -115,7 +127,7 @@ export default function InstrumentPanel({
     return () => {
       cancelled = true;
     };
-  }, [instrumentId, range, fetchHistoryFn]);
+  }, [instrumentId, range, fetchHistoryFn, refreshNonce]);
 
   return (
     <section className="chart-card">
@@ -133,6 +145,8 @@ export default function InstrumentPanel({
         metalChange={metalChange}
         metalChangeError={metalChangeError}
         showMetalChange={showMetalChange}
+        onRefresh={handleRefresh}
+        refreshing={refreshing}
       />
       <RangeSelector selected={range} onSelect={setRange} disabled={historyLoading} />
       <PriceChart

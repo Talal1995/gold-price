@@ -8,8 +8,10 @@ import PriceChart from './PriceChart';
 // the parent CryptoPage already polls /api/crypto/list once for the whole
 // watchlist (which includes live price/change per coin), so we just reuse
 // that data here to avoid doubling up on CoinGecko's free-tier rate limit.
-export default function CryptoDetailPanel({ coin, defaultRange = '1d' }) {
+export default function CryptoDetailPanel({ coin, defaultRange = '1d', onRefresh }) {
   const [range, setRange] = useState(defaultRange);
+  const [refreshNonce, setRefreshNonce] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
   const [history, setHistory] = useState({ points: [], currency: 'USD' });
   const [historyLoading, setHistoryLoading] = useState(true);
   const [historyError, setHistoryError] = useState(null);
@@ -43,7 +45,7 @@ export default function CryptoDetailPanel({ coin, defaultRange = '1d' }) {
     return () => {
       cancelled = true;
     };
-  }, [coin?.id, range]);
+  }, [coin?.id, range, refreshNonce]);
 
   useEffect(() => {
     if (chartType !== 'candles' || !coin?.id || candlesResponse.key === candlesKey) return undefined;
@@ -67,9 +69,23 @@ export default function CryptoDetailPanel({ coin, defaultRange = '1d' }) {
 
   if (!coin) return null;
 
+  const handleRefresh = onRefresh
+    ? async () => {
+        setRefreshing(true);
+        setRefreshNonce((n) => n + 1);
+        // Drop cached candles so candle mode refetches too.
+        setCandlesResponse({ key: null, candles: [], error: null });
+        try {
+          await onRefresh();
+        } finally {
+          setRefreshing(false);
+        }
+      }
+    : undefined;
+
   return (
     <section className="chart-card">
-      <PriceTicker data={coin} previousPrice={null} loading={false} error={null} />
+      <PriceTicker data={coin} previousPrice={null} loading={false} error={null} onRefresh={handleRefresh} refreshing={refreshing} />
       <RangeSelector selected={range} onSelect={setRange} disabled={historyLoading} />
       <PriceChart
         points={history.points}

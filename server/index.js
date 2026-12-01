@@ -158,6 +158,7 @@ async function fetchLivePrice(instrument) {
     id: instrument.id,
     label: instrument.label,
     symbolLabel: instrument.symbolLabel,
+    type: instrument.type,
     ...result,
   };
 }

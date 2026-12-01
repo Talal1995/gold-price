@@ -1,10 +1,39 @@
+import { useEffect, useState } from 'react';
 import { formatCurrency } from '../utils/format';
+import { formatAge, getStaleness } from '../utils/staleness';
 
-export default function PriceTicker({ data, previousPrice, loading, error, metalChange, metalChangeError, showMetalChange }) {
+const AGE_TICK_MS = 30000;
+
+function RefreshButton({ onRefresh, refreshing }) {
+  if (!onRefresh) return null;
+  return (
+    <button
+      type="button"
+      className={`refresh-btn${refreshing ? ' refresh-btn--spinning' : ''}`}
+      onClick={onRefresh}
+      disabled={refreshing}
+      aria-label="Refresh price"
+      title="Refresh price"
+    >
+      <span className="refresh-btn__icon" aria-hidden="true">↻</span>
+      {refreshing ? 'Refreshing…' : 'Refresh'}
+    </button>
+  );
+}
+
+export default function PriceTicker({ data, previousPrice, loading, error, metalChange, metalChangeError, showMetalChange, onRefresh, refreshing = false }) {
+  // Ticks so the stale badge appears even when polling keeps returning the same old timestamp.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), AGE_TICK_MS);
+    return () => clearInterval(id);
+  }, []);
+
   if (error) {
     return (
       <div className="price-ticker price-ticker--error">
         Unable to load the live price. {error}
+        <RefreshButton onRefresh={onRefresh} refreshing={refreshing} />
       </div>
     );
   }
@@ -36,6 +65,7 @@ export default function PriceTicker({ data, previousPrice, loading, error, metal
       : tickDirection;
 
   const updated = data.updatedAt ? new Date(data.updatedAt) : null;
+  const { stale, ageMs } = getStaleness(data.updatedAt, data.type, now);
 
   return (
     <div className="price-ticker">
@@ -66,9 +96,23 @@ export default function PriceTicker({ data, previousPrice, loading, error, metal
           )}
         </div>
       )}
-      {updated && (
-        <div className="price-ticker__updated">Last updated {updated.toLocaleTimeString()}</div>
-      )}
+      <div className="price-ticker__meta">
+        {updated && (
+          <span className="price-ticker__updated">
+            Last updated {ageMs > 86400000 ? updated.toLocaleString() : updated.toLocaleTimeString()}
+          </span>
+        )}
+        {stale && (
+          <span
+            className="stale-badge"
+            role="status"
+            title="The provider's quote timestamp is old — the market may be closed or the feed delayed."
+          >
+            Stale · {formatAge(ageMs)} old
+          </span>
+        )}
+        <RefreshButton onRefresh={onRefresh} refreshing={refreshing} />
+      </div>
     </div>
   );
 }

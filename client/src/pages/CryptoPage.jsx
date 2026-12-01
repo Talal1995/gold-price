@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchCryptoList } from '../api';
 import CryptoWatchlist from '../components/CryptoWatchlist';
 import CryptoDetailPanel from '../components/CryptoDetailPanel';
@@ -14,31 +14,31 @@ export default function CryptoPage() {
   const [selectedId, setSelectedId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const mountedRef = useRef(true);
+
+  const poll = useCallback(async () => {
+    try {
+      const data = await fetchCryptoList();
+      if (!mountedRef.current) return;
+      setCoins(data);
+      setSelectedId((current) => current ?? data[0]?.id ?? null);
+      setError(null);
+    } catch (err) {
+      if (mountedRef.current) setError(err.message);
+    } finally {
+      if (mountedRef.current) setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    let cancelled = false;
-
-    async function poll() {
-      try {
-        const data = await fetchCryptoList();
-        if (cancelled) return;
-        setCoins(data);
-        setSelectedId((current) => current ?? data[0]?.id ?? null);
-        setError(null);
-      } catch (err) {
-        if (!cancelled) setError(err.message);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-
+    mountedRef.current = true;
     poll();
     const intervalId = setInterval(poll, LIST_POLL_MS);
     return () => {
-      cancelled = true;
+      mountedRef.current = false;
       clearInterval(intervalId);
     };
-  }, []);
+  }, [poll]);
 
   return (
     <>
@@ -60,7 +60,7 @@ export default function CryptoPage() {
       </aside>
       {selectedId && (
         <div className="stocks-layout__chart">
-          <CryptoDetailPanel coin={coins.find((c) => c.id === selectedId)} defaultRange="1d" />
+          <CryptoDetailPanel coin={coins.find((c) => c.id === selectedId)} defaultRange="1d" onRefresh={poll} />
         </div>
       )}
     </div>
