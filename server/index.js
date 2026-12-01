@@ -8,6 +8,7 @@ import { ALL_INSTRUMENTS, findInstrument } from './instruments.js';
 import { getCryptoWatchlist, getCryptoLive, getCryptoHistory, getCryptoCandles } from './crypto.js';
 import { withCache } from './cache.js';
 import { createChatRouter } from './chat.js';
+import { searchMarkets } from './search.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -64,6 +65,15 @@ app.get('/api/instruments', (_req, res) => {
   res.json(
     ALL_INSTRUMENTS.map(({ id, label, symbolLabel, type }) => ({ id, label, symbolLabel, type }))
   );
+});
+
+app.get('/api/search', async (req, res) => {
+  try {
+    res.json(await searchMarkets(String(req.query.q || '')));
+  } catch (err) {
+    console.error('Search failed:', err.message);
+    res.status(502).json({ error: 'Search is temporarily unavailable' });
+  }
 });
 
 // ---------------------------------------------------------------------------

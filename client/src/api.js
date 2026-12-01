@@ -23,6 +23,10 @@ export function fetchInstruments() {
   return getJson('/api/instruments');
 }
 
+export function searchInstruments(query) {
+  return getJson(`/api/search?q=${encodeURIComponent(query)}`);
+}
+
 export function fetchLivePrice(id) {
   return getJson(`/api/price/live?id=${encodeURIComponent(id)}`);
 }

@@ -224,3 +224,16 @@ export function getCryptoCandles(id, rangeKey) {
   });
 }
 
+
+export function searchCrypto(query) {
+  return withCache(`crypto:search:${query.toLowerCase()}`, LIST_TTL_MS, async () => {
+    const data = await getJsonWithRetry(`${API}/search?query=${encodeURIComponent(query)}`);
+    return (data.coins || []).map((c) => ({
+      id: c.id,
+      label: c.name,
+      symbolLabel: c.symbol?.toUpperCase(),
+      type: 'crypto',
+      marketCapRank: c.market_cap_rank ?? null,
+    }));
+  });
+}

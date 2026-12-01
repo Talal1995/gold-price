@@ -70,6 +70,27 @@ export const STOCKS = [
 
 export const ALL_INSTRUMENTS = [...METALS, ...STOCKS];
 
+// Ids of the form `sym:<TICKER>` address any Yahoo Finance symbol returned by
+// global search that isn't in the curated catalog above.
+export const DYNAMIC_PREFIX = 'sym:';
+const TICKER_PATTERN = /^[A-Za-z0-9.^=-]{1,15}$/;
+
 export function findInstrument(id) {
-  return ALL_INSTRUMENTS.find((i) => i.id === id);
+  const known = ALL_INSTRUMENTS.find((i) => i.id === id);
+  if (known) return known;
+
+  if (typeof id === 'string' && id.startsWith(DYNAMIC_PREFIX)) {
+    const ticker = id.slice(DYNAMIC_PREFIX.length);
+    if (!TICKER_PATTERN.test(ticker)) return undefined;
+    const symbol = ticker.toUpperCase();
+    return {
+      id: `${DYNAMIC_PREFIX}${symbol}`,
+      label: symbol,
+      symbolLabel: symbol,
+      type: 'stock',
+      liveSource: 'yahoo',
+      historySymbol: symbol,
+    };
+  }
+  return undefined;
 }

@@ -7,6 +7,8 @@ import MetalsPage from './pages/MetalsPage';
 import StocksPage from './pages/StocksPage';
 import CryptoPage from './pages/CryptoPage';
 import MarketChat from './components/MarketChat';
+import GlobalSearch from './components/GlobalSearch';
+import QuotePage from './pages/QuotePage';
 
 const TABS = [
   { key: 'portfolio', label: 'My Portfolio' },
@@ -27,6 +29,12 @@ function App() {
   const [activeTab, setActiveTab] = useState('metals');
   const [loading, setLoading] = useState(true);
   const [showLogin, setShowLogin] = useState(false);
+  const [pickedInstrument, setPickedInstrument] = useState(null);
+
+  const selectTab = (key) => {
+    setPickedInstrument(null);
+    setActiveTab(key);
+  };
 
   useEffect(() => {
     // Check for existing session on mount
@@ -88,6 +96,7 @@ function App() {
             <h1>Markets Tracker</h1>
             <p className="app__subtitle">Live prices &amp; historical charts</p>
           </div>
+          <GlobalSearch onPick={setPickedInstrument} />
           <div className="header-user">
             {user ? (
               <>
@@ -101,9 +110,17 @@ function App() {
         </div>
       </header>
 
-      <Tabs tabs={user ? TABS : TABS.filter((tab) => tab.key !== 'portfolio')} active={activeTab} onSelect={setActiveTab} />
+      <Tabs
+        tabs={user ? TABS : TABS.filter((tab) => tab.key !== 'portfolio')}
+        active={pickedInstrument ? null : activeTab}
+        onSelect={selectTab}
+      />
 
-      <ActivePage />
+      {pickedInstrument ? (
+        <QuotePage instrument={pickedInstrument} onClose={() => setPickedInstrument(null)} />
+      ) : (
+        <ActivePage />
+      )}
 
       <MarketChat />
 
