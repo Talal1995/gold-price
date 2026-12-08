@@ -1,0 +1,98 @@
+.prayer-page { overflow: hidden; background: #fff; border: 1px solid var(--border); border-radius: 20px; box-shadow: 0 12px 32px rgba(25,37,48,.07); }
+.prayer-hero { position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; min-height: 250px; padding: 38px 42px; overflow: hidden; color: #fff; background: linear-gradient(115deg, #102c30 0%, #1a4542 57%, #476d5b 100%); }
+.prayer-hero__content, .prayer-hero__next { position: relative; z-index: 1; }
+.prayer-eyebrow, .prayer-section-label { margin: 0 0 9px; color: #a58950; font-size: .68rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.prayer-eyebrow { color: #e4c78d; }
+.prayer-eyebrow span { margin-right: 5px; font-size: .9rem; }
+.prayer-hero h2 { margin: 0; color: #fff; font-size: clamp(2.2rem, 4vw, 3.4rem); font-weight: 700; letter-spacing: -.055em; line-height: 1.1; }
+.prayer-hero__date { margin: 10px 0 18px; color: rgba(255,255,255,.77); font-size: .95rem; }
+.prayer-hero__location { display: flex; align-items: center; gap: 7px; margin: 0; color: rgba(255,255,255,.82); font-size: .85rem; }
+.prayer-hero__location svg { flex: 0 0 17px; width: 17px; height: 17px; color: #e2c58b; }
+.prayer-hero__art { position: absolute; top: -95px; right: 16%; width: 380px; height: 380px; border: 1px solid rgba(222,198,144,.12); border-radius: 50%; box-shadow: 0 0 0 45px rgba(222,198,144,.035), 0 0 0 90px rgba(222,198,144,.025); pointer-events: none; }
+.prayer-hero__art span { position: absolute; top: 128px; left: 140px; width: 75px; height: 75px; border-radius: 50%; box-shadow: -13px 10px 0 -3px rgba(229,203,151,.74); transform: rotate(-20deg); }
+.prayer-hero__art::after { position: absolute; top: 100px; left: 245px; color: rgba(235,213,167,.8); content: "✦"; font-size: 15px; }
+.prayer-hero__next { display: flex; flex: 0 0 210px; flex-direction: column; gap: 6px; padding: 17px 19px; background: rgba(8,31,31,.3); border: 1px solid rgba(255,255,255,.18); border-radius: 13px; }
+.prayer-hero__next > span { color: #e2c58b; font-size: .67rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.prayer-hero__next strong { font-size: 1.13rem; }
+.prayer-hero__next time { margin-left: 7px; font-variant-numeric: tabular-nums; }
+.prayer-hero__next small { color: rgba(255,255,255,.65); font-size: .73rem; }
+.prayer-content { padding: 30px 42px 34px; }
+.prayer-location { display: grid; grid-template-columns: 1fr minmax(240px, 420px); align-items: center; gap: 25px; padding: 20px 22px; background: #f5f8f5; border: 1px solid #e4ece5; border-radius: 14px; }
+.prayer-location h3, .prayer-schedule__heading h3 { margin: 0; color: var(--ink); font-size: 1.08rem; letter-spacing: -.025em; }
+.prayer-location > div > p:last-child { margin: 5px 0 0; color: var(--text-muted); font-size: .82rem; }
+.prayer-location .prayer-section-label { margin-bottom: 5px; }
+.prayer-location__search { position: relative; max-width: none; margin: 0; }
+.prayer-location__input { position: relative; }
+.prayer-location__input svg { position: absolute; top: 50%; left: 13px; width: 18px; height: 18px; color: #7a8e87; transform: translateY(-42%); pointer-events: none; }
+.prayer-location__input input { padding: 11px 12px 11px 40px; background: #fff; }
+.prayer-location__search .location-search__results { position: absolute; z-index: 3; left: 0; right: 0; background: #fff; box-shadow: 0 12px 24px rgba(18,38,51,.14); }
+.prayer-schedule__heading { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px; margin: 34px 0 16px; }
+.prayer-schedule__heading .prayer-section-label { margin-bottom: 5px; }
+.prayer-schedule__heading > span { color: var(--text-muted); font-size: .78rem; }
+.prayer-schedule { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.prayer-card { min-width: 0; padding: 17px 15px 19px; background: #fafcf9; border: 1px solid #e5ece5; border-radius: 13px; }
+.prayer-card--next { background: #edf5ed; border-color: #9cbaa4; box-shadow: inset 0 3px 0 #70977a; }
+.prayer-card__top { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 36px; margin-bottom: 18px; }
+.prayer-card__icon { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; color: #9c7d41; background: #f4eddd; border-radius: 10px; }
+.prayer-card__icon svg { width: 21px; height: 21px; }
+.prayer-card__badge { padding: 3px 7px; color: #315e43; background: #d7e9d8; border-radius: 999px; font-size: .62rem; font-weight: 800; text-transform: uppercase; }
+.prayer-card__name { color: var(--ink); font-size: .92rem; font-weight: 750; }
+.prayer-card p { margin: 2px 0 13px; color: var(--text-muted); font-size: .73rem; }
+.prayer-card strong { display: block; color: #173c36; font-size: clamp(1.05rem, 1.8vw, 1.45rem); font-variant-numeric: tabular-nums; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.prayer-schedule__status { padding: 16px 0; color: var(--text-muted); }
+.prayer-note { display: flex; align-items: flex-start; gap: 10px; margin-top: 27px; color: var(--text-muted); }
+.prayer-note__icon { display: grid; flex: 0 0 18px; width: 18px; height: 18px; place-items: center; color: #8d7442; border: 1px solid #c5b88f; border-radius: 50%; font-size: .7rem; font-weight: 800; }
+.prayer-note p { margin: 0; font-size: .76rem; line-height: 1.6; }
+.prayer-note a { color: #80642f; text-underline-offset: 3px; }
+.islamic-calendar { margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--border-soft); }
+.islamic-calendar__heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.islamic-calendar__heading h3 { margin: 0; color: var(--ink); font-size: 1.15rem; }
+.islamic-calendar__heading p:last-child { margin: 4px 0 0; color: var(--text-muted); font-size: .82rem; }
+.islamic-calendar__controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.islamic-calendar__modes { display: flex; gap: 3px; padding: 3px; background: #edf2ee; border-radius: 9px; }
+.islamic-calendar__modes button { padding: 7px 10px; color: var(--text-muted); background: transparent; border: 0; border-radius: 7px; cursor: pointer; font-size: .78rem; font-weight: 700; }
+.islamic-calendar__modes button[aria-pressed="true"] { color: #fff; background: #285447; }
+.islamic-calendar__navigation { display: flex; align-items: center; gap: 12px; color: var(--ink); font-size: .85rem; }
+.islamic-calendar__navigation strong { min-width: 62px; text-align: center; }
+.islamic-calendar__navigation button { display: grid; width: 34px; height: 34px; place-items: center; color: var(--ink); background: #f5f8f5; border: 1px solid var(--border); border-radius: 9px; cursor: pointer; font-size: 1.35rem; line-height: 1; }
+.islamic-calendar__navigation button:hover:not(:disabled) { background: #e8f0e9; }
+.islamic-calendar__navigation button:disabled { opacity: .4; cursor: not-allowed; }
+.islamic-calendar__legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 16px; color: var(--text-muted); font-size: .76rem; }
+.islamic-calendar__legend span { display: flex; align-items: center; gap: 6px; }
+.islamic-calendar__legend i { width: 12px; height: 12px; border-radius: 4px; }
+.calendar-legend__ramadan { background: #d6ebda; }
+.calendar-legend__fitr { background: #f3d9a1; }
+.calendar-legend__adha { background: #dcd5ef; }
+.calendar-legend__today { border: 2px solid #376b58; }
+.calendar-month { max-width: 760px; min-width: 0; padding: 20px; background: #f7faf7; border: 1px solid #e2ebe3; border-radius: 13px; }
+.calendar-month__navigation { display: flex; align-items: flex-end; justify-content: center; gap: 12px; margin-bottom: 20px; }
+.calendar-month__navigation label { display: flex; flex-direction: column; gap: 4px; color: var(--text-muted); font-size: .75rem; font-weight: 700; }
+.calendar-month__navigation select { min-width: 180px; padding: 8px 10px; color: var(--ink); background: #fff; border: 1px solid var(--border); border-radius: 8px; }
+.calendar-month__navigation button { display: grid; width: 38px; height: 38px; place-items: center; color: var(--ink); background: #fff; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; font-size: 1.35rem; line-height: 1; }
+.calendar-month__navigation button:disabled { opacity: .4; cursor: not-allowed; }
+.calendar-month__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.calendar-month__weekday { padding-bottom: 4px; color: var(--text-muted); text-align: center; font-size: .65rem; font-weight: 700; }
+.calendar-month__day { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 68px; padding: 4px 1px; color: var(--ink); background: #fff; border: 1px solid #e8eee8; border-radius: 6px; }
+.calendar-month__day strong { font-size: .9rem; }
+.calendar-month__day span { max-width: 100%; color: #647a70; font-size: .7rem; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.calendar-month__day.is-ramadan { background: #d6ebda; border-color: #b6d6bd; }
+.calendar-month__day.is-fitr { background: #f3d9a1; border-color: #dfc17e; }
+.calendar-month__day.is-adha { background: #dcd5ef; border-color: #c3b4df; }
+.calendar-month__day.is-today { outline: 2px solid #376b58; outline-offset: -2px; }
+.islamic-calendar__note { margin: 15px 0 0; color: var(--text-muted); font-size: .76rem; line-height: 1.6; }
+.islamic-calendar__note a { color: #80642f; text-underline-offset: 3px; }
+@media (max-width: 980px) {
+  .prayer-schedule { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .prayer-hero { min-height: 0; flex-direction: column; align-items: flex-start; padding: 28px 24px; }
+  .prayer-hero__art { top: -145px; right: -120px; }
+  .prayer-hero__next { flex: none; min-width: min(100%, 210px); }
+  .prayer-content { padding: 22px 20px 26px; }
+  .prayer-location { grid-template-columns: 1fr; gap: 14px; padding: 17px; }
+  .prayer-schedule__heading { margin-top: 27px; }
+  .prayer-schedule { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .calendar-month { padding: 14px 10px; }
+  .calendar-month__day { min-height: 52px; }
+  .calendar-month__day span { font-size: .6rem; }
+}

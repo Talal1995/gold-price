@@ -6,6 +6,9 @@ import Portfolio from './components/Portfolio';
 import MetalsPage from './pages/MetalsPage';
 import StocksPage from './pages/StocksPage';
 import CryptoPage from './pages/CryptoPage';
+import ElectricityPage from './pages/ElectricityPage';
+import PrayerPage from './pages/PrayerPage';
+import { DEFAULT_PRAYER_LOCATION } from './utils/localServices';
 import MarketChat from './components/MarketChat';
 import GlobalSearch from './components/GlobalSearch';
 import MarketSummaryStrip from './components/MarketSummaryStrip';
@@ -18,9 +21,11 @@ import { logoutSession, verifySession } from './api';
 const TABS = [
   { key: 'portfolio', label: 'My Portfolio' },
   { key: 'watchlist', label: 'Watchlist' },
+  { key: 'electricity', label: 'Electricity' },
   { key: 'metals', label: 'Metals' },
   { key: 'stocks', label: 'Stocks' },
   { key: 'crypto', label: 'Crypto' },
+  { key: 'prayer', label: 'Prayer Times' },
 ];
 
 const SIGNED_IN_ONLY = new Set(['portfolio', 'watchlist']);
@@ -28,9 +33,11 @@ const SIGNED_IN_ONLY = new Set(['portfolio', 'watchlist']);
 const PAGES = {
   portfolio: Portfolio,
   watchlist: WatchlistPage,
+  electricity: ElectricityPage,
   metals: MetalsPage,
   stocks: StocksPage,
   crypto: CryptoPage,
+  prayer: PrayerPage,
 };
 
 function App() {
@@ -42,6 +49,7 @@ function App() {
   const [sessionError, setSessionError] = useState(null);
   const [sessionRetry, setSessionRetry] = useState(0);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [prayerLocation, setPrayerLocation] = useState(DEFAULT_PRAYER_LOCATION);
   const sessionEpoch = useRef(0);
 
   const selectTab = (key) => {
@@ -213,7 +221,7 @@ function App() {
       {pickedInstrument ? (
         <QuotePage instrument={pickedInstrument} onClose={() => setPickedInstrument(null)} />
       ) : (
-        <ActivePage onOpenQuote={setPickedInstrument} />
+        <ActivePage onOpenQuote={setPickedInstrument} location={prayerLocation} onLocationChange={setPrayerLocation} />
       )}
 
       <MarketChat />

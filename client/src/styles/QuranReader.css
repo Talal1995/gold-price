@@ -1,0 +1,37 @@
+.quran-invitation { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 32px; padding: 21px 24px; color: #fff; background: linear-gradient(110deg, #173b37, #315e4d); border-radius: 14px; }
+.quran-invitation h3 { margin: 0; color: #fff; font-size: 1.1rem; }
+.quran-invitation p { margin: 5px 0 0; color: rgba(255,255,255,.75); font-size: .82rem; }
+.quran-invitation button { padding: 10px 16px; color: #1d453a; background: #e8d5a5; border: 0; border-radius: 9px; cursor: pointer; font-weight: 750; }
+.quran-invitation button:hover { background: #f2e3bc; }
+.quran-reader { margin-top: 15px; padding: 24px; background: #f7f9f5; border: 1px solid #e1e9e1; border-radius: 14px; }
+.quran-reader__heading { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.quran-reader__heading h3 { margin: 0; color: var(--ink); font-size: 1.25rem; }
+.quran-reader__heading p:last-child { margin: 4px 0 0; color: var(--text-muted); font-size: .8rem; }
+.quran-reader__page-label { color: #416c58; font-size: .78rem; font-weight: 750; }
+.quran-reader__controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; margin: 20px 0; }
+.quran-reader__controls > label { flex: 1 1 260px; }
+.quran-reader__controls label { display: flex; flex-direction: column; gap: 5px; color: var(--text-muted); font-size: .78rem; font-weight: 700; }
+.quran-reader__controls select, .quran-reader__controls input { min-width: 0; padding: 9px 10px; color: var(--ink); background: #fff; border: 1px solid var(--border-strong); border-radius: 8px; }
+.quran-reader__controls select { width: 100%; }
+.quran-reader__controls input { width: 90px; }
+.quran-reader__controls form > div { display: flex; gap: 6px; margin-top: 5px; }
+.quran-reader__controls button, .quran-reader__pagination button { padding: 9px 13px; color: #fff; background: #285447; border: 1px solid #285447; border-radius: 8px; cursor: pointer; font-size: .8rem; font-weight: 700; }
+.quran-reader__controls button:hover, .quran-reader__pagination button:hover:not(:disabled) { background: #1a3e34; }
+.quran-reader__pagination button:disabled { opacity: .45; cursor: not-allowed; }
+.quran-reader__paper { padding: clamp(20px, 4vw, 42px); background: #fffdf6; border: 1px solid #eadfbd; border-radius: 12px; box-shadow: inset 0 0 0 5px #faf6e9; }
+.quran-reader__surah { scroll-margin-top: 20px; }
+.quran-reader__surah + .quran-reader__surah { margin-top: 28px; }
+.quran-reader__surah h4 { display: flex; flex-direction: column; align-items: center; gap: 3px; margin: 0 0 18px; padding: 12px; color: #214739; background: #f0f3e8; border: 1px solid #dde7d8; border-radius: 10px; }
+.quran-reader__surah h4 > span { font-family: "Noto Naskh Arabic", "Geeza Pro", "Traditional Arabic", serif; font-size: 1.5rem; }
+.quran-reader__surah h4 small { color: #688075; font-size: .75rem; }
+.quran-reader__verses { margin: 0; color: #1b312a; font-family: "Noto Naskh Arabic", "Geeza Pro", "Traditional Arabic", serif; font-size: clamp(1.45rem, 3vw, 2rem); line-height: 2.4; text-align: center; }
+.quran-reader__verse-number { display: inline-block; color: #9c7d41; font-size: .68em; white-space: nowrap; }
+.quran-reader__pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 18px; }
+.quran-reader__pagination span { color: var(--text-muted); font-size: .8rem; }
+.quran-reader__source { margin: 18px 0 0; color: var(--text-muted); font-size: .73rem; line-height: 1.6; }
+.quran-reader__source a { color: #80642f; text-underline-offset: 3px; }
+@media (max-width: 600px) {
+  .quran-invitation, .quran-reader { padding: 18px; }
+  .quran-reader__pagination button { padding-inline: 8px; }
+  .quran-reader__verses { line-height: 2.2; }
+}

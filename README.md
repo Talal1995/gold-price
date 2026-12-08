@@ -1,7 +1,8 @@
 # Markets Tracker
 
-A full-stack app with public **Metals**, **Stocks**, and **Crypto** tabs, each showing live
-prices and a historical chart with switchable time ranges (1H, 1D, 1W, 1M, 6M, 1Y, 5Y).
+A full-stack app with public **Electricity**, **Metals**, **Stocks**, **Crypto**, and
+**Prayer Times** tabs. The market tabs show live prices and historical charts with switchable
+time ranges (1H, 1D, 1W, 1M, 6M, 1Y, 5Y).
 Use **Log in** to open the sign-in form and access **My Portfolio** alongside the market tabs.
 Logging out returns to the public markets.
 
@@ -56,6 +57,9 @@ CoinGecko's rate limit. No paid API keys or secrets are required anywhere.
 
 ## Tabs
 
+- **Electricity** — Today's Swedish electricity spot prices by price area, defaulting to SE4
+  for Påarp. Prices from [Elpriset just nu](https://www.elprisetjustnu.se/) are in SEK/kWh
+  and exclude VAT, taxes, grid charges and supplier fees.
 - **Metals** — Gold and Silver charts side by side, each with its own range selector. Each
   spot quote also shows the corresponding futures price change in dollars per troy ounce and
   percent versus the previous trading close (Yahoo Finance); this is not a spot-price change.
@@ -69,6 +73,22 @@ CoinGecko's rate limit. No paid API keys or secrets are required anywhere.
   The All coins search also finds coins beyond the loaded pages. Select a row to see its chart.
   CoinGecko's free API caps historical data at 365 days, so "5Y" shows the same 1-year window as
   "1Y" for crypto.
+- **Prayer Times** — Daily prayer times default to Påarp, Helsingborg, Sweden. Search for
+  another town and select it from the results; the selection lasts while the app is open.
+  The next available prayer is highlighted for the selected location's current day; after the
+  last available time, tomorrow's prayer is not shown until the date changes locally.
+  The calendar switches between Gregorian and Hijri months and years, showing both dates and
+  highlighting Ramadan and the first day of each Eid. Dates may differ locally depending on
+  moon sightings; check with your mosque.
+  **Read Quran** opens the Arabic Uthmani text, with surah selection and navigation across
+  604 pages. The [Tanzil Project](https://tanzil.net/) text (© 2007–2021, [CC BY 3.0
+  and text license](https://tanzil.net/docs/text_license)) is supplied by
+  [Al Quran Cloud](https://alquran.cloud/).
+  [AlAdhan](https://aladhan.com/prayer-times-api) supplies times using the Muslim World
+  League method with high-latitude adjustment. Local mosque timetables may differ, and some
+  times may be unavailable at extreme latitudes. [Open-Meteo](https://open-meteo.com/)
+  supplies location search. Searches and selected coordinates are sent directly from the
+  browser to these providers; no API key is required.
 
 ## Project layout
 
