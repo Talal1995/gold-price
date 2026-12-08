@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchCalendarMonth, fetchElectricityPrices, fetchHijriDate, fetchPrayerTimes, localDate, nextPrayerToday, searchLocations } from './localServices.js';
+import { fetchCalendarMonth, fetchHijriDate, fetchPrayerTimes, localDate, nextPrayerToday, searchLocations } from './localServices.js';
 
 test('local dates use the selected location timezone across midnight and DST', () => {
   const now = new Date('2026-03-29T22:30:00Z');
@@ -27,16 +27,6 @@ test('rejects stale prayer dates and service errors', async (t) => {
   await assert.rejects(searchLocations('Påarp'), /503/);
 });
 
-test('electricity prices preserve negative values and quarter-hour intervals', async (t) => {
-  const intervals = [{ SEK_per_kWh: -0.02, time_start: '2026-03-29T03:00:00+02:00', time_end: '2026-03-29T03:15:00+02:00' }];
-  t.mock.method(globalThis, 'fetch', async (url) => {
-    assert.match(url, /2026\/03-29_SE4\.json$/);
-    return { ok: true, json: async () => intervals };
-  });
-
-  assert.deepEqual(await fetchElectricityPrices('SE4', '2026-03-29'), intervals);
-  await assert.rejects(fetchElectricityPrices('SE5', '2026-03-29'), /Invalid electricity/);
-});
 
 test('next prayer uses the selected timezone, skips sunrise and invalid times, and does not wrap to tomorrow', () => {
   const timings = { Fajr: '06:05', Sunrise: '08:26', Dhuhr: '12:01', Asr: 'invalid', Maghrib: '15:35', Isha: '17:48' };

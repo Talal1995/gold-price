@@ -19,9 +19,9 @@ import { FavoritesContext } from './context/FavoritesContext';
 import { logoutSession, verifySession } from './api';
 
 const TABS = [
+  { key: 'electricity', label: 'Electricity' },
   { key: 'portfolio', label: 'My Portfolio' },
   { key: 'watchlist', label: 'Watchlist' },
-  { key: 'electricity', label: 'Electricity' },
   { key: 'metals', label: 'Metals' },
   { key: 'stocks', label: 'Stocks' },
   { key: 'crypto', label: 'Crypto' },
@@ -31,9 +31,9 @@ const TABS = [
 const SIGNED_IN_ONLY = new Set(['portfolio', 'watchlist']);
 
 const PAGES = {
+  electricity: ElectricityPage,
   portfolio: Portfolio,
   watchlist: WatchlistPage,
-  electricity: ElectricityPage,
   metals: MetalsPage,
   stocks: StocksPage,
   crypto: CryptoPage,
@@ -42,7 +42,7 @@ const PAGES = {
 
 function App() {
   const [user, setUser] = useState(null);
-  const [activeTab, setActiveTab] = useState('metals');
+  const [activeTab, setActiveTab] = useState('electricity');
   const [loading, setLoading] = useState(true);
   const [showLogin, setShowLogin] = useState(false);
   const [pickedInstrument, setPickedInstrument] = useState(null);
@@ -110,7 +110,7 @@ function App() {
         }
         setUser(null);
         setPickedInstrument(null);
-        setActiveTab('metals');
+        setActiveTab('electricity');
       }
     };
     window.addEventListener('storage', onStorage);
@@ -129,7 +129,7 @@ function App() {
     sessionStorage.removeItem('user_session');
     setUser(null);
     setPickedInstrument(null);
-    setActiveTab('metals');
+    setActiveTab('electricity');
   };
 
   const handleUnauthorized = () => {
@@ -139,7 +139,7 @@ function App() {
     } catch (err) {
       setUser(null);
       setPickedInstrument(null);
-      setActiveTab('metals');
+      setActiveTab('electricity');
       setSessionError(`Unable to clear the expired session: ${err.message}`);
     }
   };
@@ -154,7 +154,7 @@ function App() {
       } catch (err) {
         setUser(null);
         setPickedInstrument(null);
-        setActiveTab('metals');
+        setActiveTab('electricity');
         setSessionError(`Signed out on the server, but unable to clear the saved session: ${err.message}`);
       }
     } catch (err) {
@@ -175,6 +175,7 @@ function App() {
   }
 
   const ActivePage = PAGES[activeTab];
+  const isElectricityPage = activeTab === 'electricity' && !pickedInstrument;
 
   return (
     <FavoritesContext.Provider value={favorites}>
@@ -182,10 +183,12 @@ function App() {
       <header className="app__header">
         <div className="header-content">
           <div>
-            <h1>Markets Tracker</h1>
-            <p className="app__subtitle">Live prices &amp; historical charts</p>
+            <h1>{isElectricityPage ? 'Electricity prices' : 'Markets Tracker'}</h1>
+            <p className="app__subtitle">
+              {isElectricityPage ? 'A clearer view of your power day' : 'Live prices & historical charts'}
+            </p>
           </div>
-          <GlobalSearch onPick={setPickedInstrument} />
+          {!isElectricityPage && <GlobalSearch onPick={setPickedInstrument} />}
           <div className="header-user">
             {user ? (
               <>
@@ -197,7 +200,7 @@ function App() {
             )}
           </div>
         </div>
-        <MarketSummaryStrip onOpenMetals={() => selectTab('metals')} />
+        {!isElectricityPage && <MarketSummaryStrip onOpenMetals={() => selectTab('metals')} />}
       </header>
 
       <Tabs
@@ -224,14 +227,22 @@ function App() {
         <ActivePage onOpenQuote={setPickedInstrument} location={prayerLocation} onLocationChange={setPrayerLocation} />
       )}
 
-      <MarketChat />
+      {!isElectricityPage && <MarketChat />}
 
       <footer className="app__footer">
-        Precious metals: live spot price via{' '}
+        {isElectricityPage ? (
+          <>
+            Electricity spot prices: data provided by{' '}
+            <a href="https://www.elprisetjustnu.se" target="_blank" rel="noreferrer">Elpriset just nu</a>.
+            Prices are before VAT, energy tax, grid charges and supplier markups.
+          </>
+        ) : (
+          <>Precious metals: live spot price via{' '}
         <a href="https://www.gold-api.com" target="_blank" rel="noreferrer">gold-api.com</a>, history
         via Yahoo Finance futures (GC=F / SI=F). Stocks &amp; indices: live quotes and history via
         Yahoo Finance. Crypto: live quotes and history via{' '}
-        <a href="https://www.coingecko.com" target="_blank" rel="noreferrer">CoinGecko</a>.
+        <a href="https://www.coingecko.com" target="_blank" rel="noreferrer">CoinGecko</a>.</>
+        )}
       </footer>
     </div>
     </FavoritesContext.Provider>

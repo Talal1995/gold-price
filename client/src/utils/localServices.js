@@ -105,16 +105,3 @@ export async function fetchCalendarMonth(year, month, mode, signal) {
   )) throw new Error('Incomplete calendar response');
   return days;
 }
-
-export async function fetchElectricityPrices(zone, date, signal) {
-  if (!/^SE[1-4]$/.test(zone) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-    throw new Error('Invalid electricity zone or date');
-  }
-  const [year, month, day] = date.split('-');
-  const data = await getJson(`https://www.elprisetjustnu.se/api/v1/prices/${year}/${month}-${day}_${zone}.json`, signal);
-  if (!Array.isArray(data) || !data.length || data.some((item) =>
-    !Number.isFinite(item.SEK_per_kWh) || !Number.isFinite(Date.parse(item.time_start)) ||
-    !Number.isFinite(Date.parse(item.time_end)) || Date.parse(item.time_end) <= Date.parse(item.time_start)
-  )) throw new Error('Invalid electricity prices response');
-  return data;
-}

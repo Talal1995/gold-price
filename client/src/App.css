@@ -188,33 +188,17 @@
 .tab-button { position: relative; flex: 0 0 auto; padding: 9px 17px; color: var(--text-muted); background: transparent; border: 0; border-radius: 8px; cursor: pointer; font-size: .84rem; font-weight: 700; white-space: nowrap; transition: .16s ease; scroll-snap-align: start; }
 .tab-button:hover { color: var(--text); background: var(--canvas-soft); }
 .tab-button.active { color: #fff; background: var(--ink); box-shadow: 0 3px 7px rgba(18,32,46,.18); }
-.local-page { padding: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 8px 22px rgba(25,37,48,.055); }
-.local-page__header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 22px; }
-.local-page h2 { margin: 0; color: var(--ink); font-size: 1.4rem; }
-.local-page__header p, .local-page__note { margin: 4px 0 0; color: var(--text-muted); font-size: .85rem; }
-.local-page__note { margin-top: 22px; }
-.local-page__note a { color: var(--accent-strong); }
-.local-page__select, .location-search label { display: flex; flex-direction: column; gap: 5px; color: var(--text-muted); font-size: .8rem; font-weight: 700; }
-.local-page select, .location-search input { padding: 9px 11px; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; }
-.local-page select:focus-visible, .location-search input:focus-visible, .location-search button:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+.location-search label { display: flex; flex-direction: column; gap: 5px; color: var(--text-muted); font-size: .8rem; font-weight: 700; }
+.location-search input { padding: 9px 11px; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; }
+.location-search input:focus-visible, .location-search button:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
 .location-search { max-width: 480px; margin-bottom: 22px; }
 .location-search input { width: 100%; margin-top: 5px; }
 .location-search p { font-size: .85rem; }
 .location-search__results { max-height: 240px; margin: 6px 0 0; padding: 4px; overflow-y: auto; list-style: none; border: 1px solid var(--border); border-radius: 8px; }
 .location-search__results button { width: 100%; padding: 9px; color: var(--text); text-align: left; background: none; border: 0; border-radius: 6px; cursor: pointer; }
 .location-search__results button:hover { background: var(--canvas-soft); }
-.local-page__cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-.local-page__card { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 18px; background: var(--surface-raised); border: 1px solid var(--border); border-radius: 12px; }
-.local-page__card span { color: var(--text-muted); font-size: .8rem; font-weight: 700; }
-.local-page__card strong { color: var(--ink); font-size: 1.2rem; font-variant-numeric: tabular-nums; }
 .local-page__error { color: var(--negative); }
 .local-page__error button { margin-left: 6px; padding: 4px 9px; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 6px; cursor: pointer; }
-.electricity-prices { max-height: 420px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
-.electricity-prices table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; }
-.electricity-prices th, .electricity-prices td { padding: 9px 14px; border-bottom: 1px solid var(--border-soft); }
-.electricity-prices th { position: sticky; top: 0; color: var(--text-muted); background: var(--surface-raised); font-size: .8rem; }
-.electricity-prices .is-current { background: var(--canvas-soft); font-weight: 700; }
-@media (max-width: 480px) { .local-page { padding: 18px; } .local-page__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .horizontal-swipe-hint { display: none; }
 .metals-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); align-items: start; gap: 20px; }
 .metals-grid > * { min-width: 0; }

@@ -1,8 +1,9 @@
 # Markets Tracker
 
 A full-stack app with public **Electricity**, **Metals**, **Stocks**, **Crypto**, and
-**Prayer Times** tabs. The market tabs show live prices and historical charts with switchable
-time ranges (1H, 1D, 1W, 1M, 6M, 1Y, 5Y).
+**Prayer Times** tabs. Electricity shows today's and tomorrow's Swedish spot prices by price
+area; market tabs show live prices and historical charts with switchable time ranges
+(1H, 1D, 1W, 1M, 6M, 1Y, 5Y).
 Use **Log in** to open the sign-in form and access **My Portfolio** alongside the market tabs.
 Logging out returns to the public markets.
 
@@ -48,18 +49,29 @@ it is not configured.
     live stock quotes (no API key, works for any ticker/future symbol: `GC=F`, `SI=F`, `AAPL`, `^IXIC`, …).
   - [CoinGecko](https://www.coingecko.com) public API for crypto (keyless by default; an optional
     free API key is strongly recommended in production — see "Deploying to Render" below).
+- **Electricity prices** — the client reads today's and tomorrow's Swedish spot prices directly
+  from [Elpriset just nu](https://www.elprisetjustnu.se/elpris-api), without an API key. Prices are
+  shown in öre/kWh and exclude VAT, energy tax, grid fees, and supplier markups.
 - **`client/`** — React 19 app (Vite) with a [Recharts](https://recharts.org) area chart, tabs,
   range selectors, and watchlist tables that poll for live updates.
 
-The backend exists to avoid CORS issues with these endpoints, normalize the response shape across
-three very different upstream APIs, and (for crypto) cache/batch requests to stay within
-CoinGecko's rate limit. No paid API keys or secrets are required anywhere.
+The backend avoids CORS issues with the market-data endpoints, normalizes their response shapes,
+and (for crypto) caches/batches requests to stay within CoinGecko's rate limit. The electricity
+price API allows direct browser requests. No paid API keys or secrets are required anywhere.
 
 ## Tabs
 
-- **Electricity** — Today's Swedish electricity spot prices by price area, defaulting to SE4
-  for Påarp. Prices from [Elpriset just nu](https://www.elprisetjustnu.se/) are in SEK/kWh
-  and exclude VAT, taxes, grid charges and supplier fees.
+- **Electricity** — today's and tomorrow's quarter-hour spot prices by Swedish price area,
+  defaulting to SE4 (Malmö / Påarp), including the
+  current interval, daily low/average/high, and a price chart. Tomorrow's prices appear after they
+  are published (usually after 13:00). Data is credited to Elpriset just nu; spot prices are not
+  the final bill.
+  To view consumption, export a CSV from Mitt E.ON, then choose the file, the energy-used column
+  and its unit (kWh or Wh). Select a date/time column to label the preview if available. The total
+  covers every row in the selected file, so export only the desired period and consumption series;
+  power (kW), cumulative readings, production and cost must not be used. CSV must have a header
+  row, consistent columns and numeric values; semicolon, comma and tab delimiters are supported.
+  The import is manual, processed locally in the browser, and cleared on reload or leaving the page.
 - **Metals** — Gold and Silver charts side by side, each with its own range selector. Each
   spot quote also shows the corresponding futures price change in dollars per troy ounce and
   percent versus the previous trading close (Yahoo Finance); this is not a spot-price change.
@@ -105,7 +117,7 @@ gold-project/
 │       ├── api.js                     # fetch helpers + supported range list
 │       ├── utils/format.js            # currency/date formatting helpers
 │       ├── components/
-│       │   ├── Tabs.jsx               # Metals / Stocks / Crypto switcher
+│       │   ├── Tabs.jsx               # Electricity / Metals / Stocks / Crypto switcher
 │       │   ├── PriceTicker.jsx        # live price + 24h change display
 │       │   ├── RangeSelector.jsx      # 1H/1D/1W/1M/6M/1Y/5Y buttons
 │       │   ├── PriceChart.jsx         # Recharts area chart
@@ -114,6 +126,7 @@ gold-project/
 │       │   ├── CryptoWatchlist.jsx    # crypto table (quotes come from the parent page)
 │       │   └── CryptoDetailPanel.jsx  # ticker + selector + chart for the selected coin
 │       └── pages/
+│           ├── ElectricityPage.jsx
 │           ├── MetalsPage.jsx
 │           ├── StocksPage.jsx
 │           └── CryptoPage.jsx
